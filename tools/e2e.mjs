@@ -1,0 +1,275 @@
+// End-to-end test: drives the real app in headless Chrome (no npm packages needed).
+// Usage: node tools/e2e.mjs . /tmp/some-empty-dir    (screenshots land in that dir)
+import { spawn } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import os from "node:os";
+
+const APP = path.resolve(process.argv[2]);
+const OUT = process.argv[3];
+const PORT = 9333;
+const profileDir = mkdtempSync(path.join(OUT, "chrome-"));
+const chrome = spawn("/usr/bin/google-chrome", [
+  "--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profileDir}`,
+  "--no-first-run", "--autoplay-policy=no-user-gesture-required", "--window-size=1280,900", "about:blank",
+], { stdio: "ignore" });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws, id = 0;
+const pending = new Map();
+const errors = [];
+async function connect() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+      const pg = list.find((t) => t.type === "page");
+      if (pg) {
+        ws = new WebSocket(pg.webSocketDebuggerUrl);
+        await new Promise((r) => ws.addEventListener("open", r));
+        ws.addEventListener("message", (m) => {
+          const msg = JSON.parse(m.data);
+          if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+          if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+          if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") errors.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
+          if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") errors.push("LOG: " + msg.params.entry.text + " " + (msg.params.entry.url || ""));
+        });
+        return;
+      }
+    } catch {}
+    await sleep(200);
+  }
+  throw new Error("chrome did not start");
+}
+function send(method, params = {}) {
+  return new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+}
+async function ev(expr) {
+  const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.result.exceptionDetails) throw new Error("eval failed: " + JSON.stringify(r.result.exceptionDetails).slice(0, 500));
+  return r.result.result.value;
+}
+async function shot(name) {
+  const r = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(path.join(OUT, name + ".png"), Buffer.from(r.result.data, "base64"));
+}
+const results = [];
+function ok(cond, label) { results.push((cond ? "PASS " : "FAIL ") + label); }
+
+// In-page solver: answers the current exercise correctly (or wrongly if asked).
+const SOLVER = `
+window.__solve = function (wrong) {
+  const $ = (s) => document.querySelector(s);
+  const G = Exercises.gloss;
+  const q = $("#ex");
+  if (!q) return "noex";
+  const next = $("#next");
+  if (next) { next.click(); return "next"; }
+  const opts = [...document.querySelectorAll(".opt:not(.m)")];
+  const h = $(".q")?.textContent || "";
+  const sents = COURSE.units.flatMap(u => u.lessons.flatMap(l => l.sentences));
+  if (opts.length) {
+    let target;
+    const tp = $(".q b.tp")?.textContent;
+    const play = $(".q [data-play]")?.dataset.play;
+    if (h.startsWith("What does")) target = G(tp);
+    else if (h.startsWith("Which word means")) { const g = h.match(/“(.*)”/)[1]; target = Object.keys(WORDS).find(w => G(w) === g && opts.some(o => o.textContent.trim().endsWith(" " + w))); }
+    else if (h.startsWith("Listen")) target = play;
+    else if (h.startsWith("Translate")) target = sents.find(s => s.tp === tp).en;
+    else if (h.startsWith("Which word is this glyph")) { const g = $(".q .sp").textContent; target = Object.keys(WORDS).find(w => WORDS[w].glyph === g); }
+    else if (h.startsWith("Which glyph")) target = WORDS[tp].glyph;
+    const idx = opts.findIndex(o => o.textContent.replace(/^\\s*\\d\\s*/, "").trim() === String(target).trim());
+    if (idx < 0) return "MCFAIL " + h + " target=" + target;
+    (wrong ? opts[(idx + 1) % opts.length] : opts[idx]).click();
+    return "mc";
+  }
+  if ($("#ti")) {
+    const tp = $(".q b.tp")?.textContent;
+    let v;
+    if (h.startsWith("Type the meaning")) v = Answers.meaningsFromDef(WORDS[tp].def)[0];
+    else { const g = h.match(/“(.*)”/)[1]; v = Object.keys(WORDS).find(w => G(w) === g && COURSE.units.some(u => u.lessons.some(l => l.words.includes(w)))); }
+    $("#ti").value = wrong ? "zzzz" : v;
+    $("#check").click();
+    return "type";
+  }
+  if (document.querySelector(".match")) {
+    const L = [...document.querySelectorAll('.m[data-side=l]')];
+    if (wrong) { const r = [...document.querySelectorAll('.m[data-side=r]')].find(x => x.dataset.w !== L[0].dataset.w); L[0].click(); r.click(); }
+    for (const l of L) { l.click(); document.querySelector('.m[data-side=r][data-w="' + l.dataset.w + '"]').click(); }
+    return "match";
+  }
+  if ($("#bank")) {
+    const en = q.querySelector("h2 b").textContent;
+    const s = sents.find(x => x.en === en);
+    for (const w of s.tp.split(" ")) [...document.querySelectorAll("#bank .tile")].find(t => t.textContent === w).click();
+    $("#check").click();
+    return "tiles";
+  }
+  return "unknown";
+};`;
+
+async function playThrough(label, wrongFirstGraded = false) {
+  let steps = 0, wrongDone = !wrongFirstGraded, log = [];
+  while (steps++ < 200) {
+    await ev(SOLVER);
+    const onPlayer = await ev(`!!document.querySelector(".player")`);
+    if (!onPlayer) break;
+    const isGraded = await ev(`!document.querySelector("#next") && !!(document.querySelector(".opt,#ti,#bank"))`);
+    const r = await ev(`__solve(${!wrongDone && isGraded})`);
+    if (isGraded && !wrongDone) wrongDone = true;
+    log.push(r);
+    if (r.startsWith("MCFAIL") || r === "unknown") { results.push("FAIL " + label + ": " + r); await shot("fail-" + label); break; }
+    await sleep(30);
+  }
+  return log;
+}
+
+process.on("exit", () => chrome.kill()); // never leave headless Chrome running
+await connect();
+await send("Runtime.enable");
+await send("Log.enable");
+await send("Page.enable");
+const url = "file://" + path.join(APP, "index.html");
+await send("Page.navigate", { url });
+await sleep(1200);
+
+// 1. first run → profile screen
+ok(await ev(`!!document.getElementById("newProfile")`), "first run shows profile creation");
+await shot("01-profiles");
+await ev(`document.getElementById("pname").value="Marcus"; document.querySelector("#newProfile button").click()`);
+await sleep(300);
+ok(await ev(`location.hash==="#/home" && !!document.querySelector(".path")`), "profile created → home");
+ok(await ev(`document.fonts.check('40px "nasin-nanpa"', "\\u{F196C}")`), "glyph font loaded");
+await ev(`document.fonts.ready`);
+await shot("02-home");
+
+// 2. lesson 1 with one wrong answer
+await ev(`location.hash="#/lesson/u1l1"`);
+await sleep(300);
+await shot("03-lesson-notes");
+// step to first intro & check audio element works
+await ev(`document.getElementById("next").click()`);
+await sleep(200);
+await shot("04-intro");
+const audioOk = await ev(`new Promise(r=>{const a=new Audio(WORDS.jan.audio);a.oncanplaythrough=()=>r(true);a.onerror=()=>r(false);a.load();})`);
+ok(audioOk, "bundled audio file loads (jan.mp3)");
+const log = await playThrough("u1l1", true);
+ok(log.includes("next"), "lesson 1 played: " + log.filter(x=>x!=="next").length + " graded steps");
+await shot("05-lesson-done");
+ok(await ev(`document.body.textContent.includes("Lesson complete")`), "lesson complete screen");
+const st = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
+const me = st.profiles[st.activeId];
+ok(me.lessons.u1l1?.done, "u1l1 marked done");
+ok(Object.keys(me.cards).length === 8, "8 cards created (4 words x 2) → " + Object.keys(me.cards).length);
+ok(Object.values(me.cards).some(c => c.state === "learning" && c.step === 0), "missed word's card restarted (Again)");
+ok(me.xp > 10, "xp earned: " + me.xp);
+ok(me.streak.current === 1, "streak = 1");
+
+// 3. review: fast-forward the cards so they're due, then review one correct, one blank
+await ev(`(()=>{const s=JSON.parse(localStorage.getItem("sona.v1"));for(const c of Object.values(s.profiles[s.activeId].cards))c.due=0;localStorage.setItem("sona.v1",JSON.stringify(s));location.hash="#/home";})()`);
+await sleep(200); await send("Page.reload"); await sleep(900);
+ok(await ev(`document.querySelector(".top nav .pill")?.textContent==="8"`), "header shows 8 reviews due");
+await ev(`location.hash="#/review"`); await sleep(300);
+await shot("06-review");
+// answer first card correctly
+await ev(`(()=>{const w=document.querySelector(".big-word").textContent.trim(); const isRec=document.querySelector(".big-word.tp"); const word=isRec?w.split(" ")[0]:Object.keys(WORDS).find(k=>"“"+Exercises.gloss(k)+"”"===w); document.getElementById("ri").value=isRec?Answers.meaningsFromDef(WORDS[word].def)[0]||"x":word; document.getElementById("check").click();})()`);
+await sleep(200);
+await shot("07-review-answer");
+const sugg = await ev(`document.querySelector(".grade.suggested")?.dataset.g`);
+ok(sugg === "3", "correct review answer suggests Good (got " + sugg + ")");
+await ev(`document.querySelector(".grade.suggested").click()`); await sleep(200);
+// blank answer → Again suggested
+await ev(`document.getElementById("check").click()`); await sleep(200);
+ok(await ev(`document.querySelector(".grade.suggested")?.dataset.g`) === "1", "blank answer suggests Again");
+await ev(`document.querySelector(".grade.g1").click()`); await sleep(200);
+const st2 = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
+const cards2 = Object.values(st2.profiles[st2.activeId].cards);
+ok(cards2.filter(c => c.reps === 2).length === 2, "two cards were graded in review (reps 1→2)");
+
+// 4. finish unit 1 lessons + test
+for (const l of ["u1l2", "u1l3"]) { await ev(`location.hash="#/lesson/${l}"`); await sleep(250); await playThrough(l); }
+await ev(`location.hash="#/test/u1"`); await sleep(250);
+await shot("08-test");
+await playThrough("u1test");
+await shot("09-test-done");
+const st3 = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
+ok(st3.profiles[st3.activeId].tests.u1?.passed, "unit 1 test passed → " + JSON.stringify(st3.profiles[st3.activeId].tests.u1));
+await ev(`location.hash="#/home"`); await sleep(250);
+ok(await ev(`!!document.querySelector('a.node.current[href="#/lesson/u2l1"]')`), "unit 2 unlocked");
+await shot("10-home-after");
+
+// 5. locked lesson can't be opened by URL
+await ev(`location.hash="#/lesson/u5l1"`); await sleep(250);
+ok(await ev(`location.hash==="#/home"`), "locked lesson redirects home");
+
+// 6. sitelen pona peek + glyph lesson
+await ev(`document.getElementById("peek").click()`); await sleep(250);
+await ev(`location.hash="#/sp/0"`); await sleep(250);
+await shot("11-sp-notes");
+await ev(`document.getElementById("next").click()`); await sleep(200);
+await ev(`document.fonts.ready`);
+await shot("12-glyph-grid");
+await playThrough("sp0");
+const st4 = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
+ok(st4.profiles[st4.activeId].lessons.sp0?.done, "glyph lesson 1 done");
+ok(Object.keys(st4.profiles[st4.activeId].cards).some(k => k.endsWith(":glyph")), "glyph cards created");
+
+// 7. dictionary search + star, sets, flashcards
+await ev(`location.hash="#/dict"`); await sleep(300);
+await ev(`const q=document.getElementById("q"); q.value="water"; q.dispatchEvent(new Event("input"))`); await sleep(150);
+ok(await ev(`[...document.querySelectorAll(".drow b.tp")].some(b=>b.textContent==="telo")`), "dictionary search 'water' finds telo");
+await ev(`document.querySelector('[data-star="telo"]').click()`);
+await shot("13-dict");
+await ev(`location.hash="#/sets"`); await sleep(250);
+await shot("14-sets");
+await ev(`document.querySelector('[data-add="colours"]').click()`); await sleep(250);
+const st5 = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
+ok(st5.profiles[st5.activeId].cards["jelo:rec"]?.state === "new", "colour set added as new cards");
+ok(st5.profiles[st5.activeId].starred.includes("telo"), "starred telo saved");
+await ev(`location.hash="#/flash/colours"`); await sleep(250);
+await ev(`document.getElementById("fc").click()`); await sleep(150);
+await shot("15-flashcard");
+
+// 8. export, second profile, import as friend
+const exported = await ev(`Store.exportProfile(Object.values(JSON.parse(localStorage.getItem("sona.v1")).profiles)[0])`);
+const f = path.join(OUT, "marcus-export.json");
+writeFileSync(f, exported);
+await ev(`location.hash="#/profiles"`); await sleep(250);
+await ev(`document.getElementById("pname").value="Anthony"; document.querySelectorAll("input[name=av]")[1].click(); document.querySelector("#newProfile button").click()`);
+await sleep(300);
+const st6 = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
+const anth = st6.profiles[st6.activeId];
+ok(anth.name === "Anthony" && anth.xp === 0 && Object.keys(anth.cards).length === 0, "second profile starts fresh (separate)");
+await ev(`location.hash="#/profile"`); await sleep(300);
+const doc = await send("DOM.getDocument");
+const node = await send("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "#impFriend" });
+await send("DOM.setFileInputFiles", { nodeId: node.result.nodeId, files: [f] });
+await sleep(600);
+ok(await ev(`document.querySelector(".compare")?.textContent.includes("Marcus")`), "friend compare card shows Marcus");
+// bad file import shows friendly error and changes nothing
+const bad = path.join(OUT, "bad.json"); writeFileSync(bad, "not json");
+const before = await ev(`localStorage.getItem("sona.v1")`);
+const doc2 = await send("DOM.getDocument");
+const node2 = await send("DOM.querySelector", { nodeId: doc2.result.root.nodeId, selector: "#impRestore" });
+await send("DOM.setFileInputFiles", { nodeId: node2.result.nodeId, files: [bad] });
+await sleep(500);
+ok(await ev(`document.getElementById("impMsg").textContent.includes("not valid JSON")`), "bad import shows friendly error");
+ok((await ev(`localStorage.getItem("sona.v1")`)) === before, "bad import changed nothing");
+await shot("16-profile-compare");
+
+// 9. corrupt storage → error screen, data untouched
+await ev(`localStorage.setItem("sona.v1","{broken")`);
+await send("Page.reload"); await sleep(800);
+ok(await ev(`document.body.textContent.includes("Can't load progress")`), "corrupt storage shows error screen");
+ok((await ev(`localStorage.getItem("sona.v1")`)) === "{broken", "corrupt data left untouched");
+
+// 10. mobile width screenshot
+await ev(`localStorage.setItem("sona.v1", ${JSON.stringify(before)})`);
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+await send("Page.reload"); await sleep(900);
+await ev(`location.hash="#/home"`); await sleep(300);
+await shot("17-mobile-home");
+
+ok(errors.length === 0, "no console errors" + (errors.length ? ": " + errors.join(" | ") : ""));
+console.log(results.join("\n"));
+chrome.kill();
+process.exit(results.some((r) => r.startsWith("FAIL")) ? 1 : 0);

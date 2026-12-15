@@ -1,0 +1,1261 @@
+// sona — main app: routing, screens, lesson player, review session.
+//
+// How it fits together:
+//   data/words.js, data/course.js  → window.WORDS, window.COURSE, window.VOCAB_SETS
+//   js/storage.js  → Store   (profiles + saving)
+//   js/srs.js      → SRS     (flashcard scheduling)
+//   js/answers.js  → Answers (checking typed answers)
+//   js/exercises.js→ Exercises (building lesson/test question lists)
+//
+// Screens are chosen by the URL hash (#/home, #/lesson/u1l1, …). Each screen is
+// a function that fills <main id="app"> with HTML, then wires up its buttons.
+(function () {
+  "use strict";
+
+  const $app = document.getElementById("app");
+  const store = Store.makeStore(window.localStorage);
+  let state;
+  let loadError = null;
+  try {
+    state = store.load();
+  } catch (e) {
+    loadError = e.message;
+    state = null;
+  }
+
+  const AVATARS = ["🐸", "🐻", "🦊", "🐱", "🐶", "🦉", "🐢", "🐙", "🌞", "🌙", "🌱", "⭐"];
+  const XP = { lesson: 10, perfect: 5, test: 20, review: 1 };
+  const LEARN_AHEAD_MS = 20 * 60 * 1000; // like Anki: show learning cards up to 20 min early
+
+  // ---------- small helpers ----------
+
+  const esc = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const W = (w) => window.WORDS[w];
+  const P = () => (state && state.activeId ? state.profiles[state.activeId] : null);
+  const gloss = (w) => Exercises.gloss(w);
+  const glyph = (w, cls = "") => (W(w)?.glyph ? `<span class="sp ${cls}">${W(w).glyph}</span>` : "");
+
+  function persist() {
+    try {
+      store.save(state);
+      hideBanner();
+      return true;
+    } catch (e) {
+      showBanner(e.message);
+      return false;
+    }
+  }
+
+  function showBanner(msg) {
+    const b = document.getElementById("banner");
+    b.textContent = "⚠ " + msg;
+    b.hidden = false;
+  }
+  function hideBanner() {
+    document.getElementById("banner").hidden = true;
+  }
+
+  function go(hash) {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  }
+
+  // Plays a word's recording. Tries the bundled file, falls back to the internet copy.
+  function play(word) {
+    const w = W(word);
+    if (!w || !w.audio) return;
+    const a = new Audio(w.audio);
+    a.play().catch(() => {
+      if (w.audioRemote) new Audio(w.audioRemote).play().catch(() => {});
+    });
+  }
+  const audioBtn = (w) => (W(w)?.audio ? `<button class="icon-btn" data-play="${esc(w)}" title="Play">🔊</button>` : "");
+
+  function wireAudio(root = $app) {
+    root.querySelectorAll("[data-play]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        play(b.dataset.play);
+      })
+    );
+  }
+
+  function bar(pct, cls = "") {
+    const p = Math.max(0, Math.min(100, Math.round(pct)));
+    return `<div class="bar ${cls}"><div style="width:${p}%"></div></div>`;
+  }
+
+  // ---------- course progress ----------
+
+  const units = () => window.COURSE.units;
+  const allLessons = () => units().flatMap((u) => u.lessons);
+  const spGroups = () => window.COURSE.sitelen.groups;
+
+  function lessonDone(p, id) {
+    return !!p.lessons[id]?.done;
+  }
+  function testPassed(p, unitId) {
+    return !!p.tests[unitId]?.passed;
+  }
+  function unitUnlocked(p, i) {
+    return i === 0 || testPassed(p, units()[i - 1].id);
+  }
+  function lessonUnlocked(p, unitIndex, lessonIndex) {
+    if (!unitUnlocked(p, unitIndex)) return false;
+    return lessonIndex === 0 || lessonDone(p, units()[unitIndex].lessons[lessonIndex - 1].id);
+  }
+  function unitLessonsDone(p, u) {
+    return u.lessons.every((l) => lessonDone(p, l.id));
+  }
+  function spoken100(p) {
+    return testPassed(p, units()[units().length - 1].id);
+  }
+  function spUnlocked(p) {
+    return spoken100(p) || !!p.sitelenPeek;
+  }
+
+  function courseProgress(p) {
+    let total = 0, done = 0;
+    for (const u of units()) {
+      for (const l of u.lessons) {
+        total++;
+        if (lessonDone(p, l.id)) done++;
+      }
+      total++;
+      if (testPassed(p, u.id)) done++;
+    }
+    spGroups().forEach((_, i) => {
+      total++;
+      if (lessonDone(p, "sp" + i)) done++;
+    });
+    total++;
+    if (testPassed(p, "sp")) done++;
+    return { done, total, pct: (100 * done) / total };
+  }
+
+  function nextLesson(p) {
+    for (let ui = 0; ui < units().length; ui++) {
+      const u = units()[ui];
+      if (!unitUnlocked(p, ui)) return null;
+      for (const l of u.lessons) if (!lessonDone(p, l.id)) return { hash: "#/lesson/" + l.id, label: l.title };
+      if (!testPassed(p, u.id)) return { hash: "#/test/" + u.id, label: `Unit ${ui + 1} test` };
+    }
+    if (spUnlocked(p)) {
+      for (let i = 0; i < spGroups().length; i++)
+        if (!lessonDone(p, "sp" + i)) return { hash: "#/sp/" + i, label: `sitelen pona ${i + 1}` };
+      if (!testPassed(p, "sp")) return { hash: "#/sptest", label: "sitelen pona test" };
+    }
+    return null;
+  }
+
+  // ---------- flashcards ----------
+
+  function ensureCard(p, word, dir) {
+    const id = word + ":" + dir;
+    if (!p.cards[id]) p.cards[id] = SRS.newCard(word, dir);
+    return p.cards[id];
+  }
+
+  // After a lesson, the words you just learned go into your deck as "learning"
+  // cards (you've seen them once), so they come back in ~10 min, then tomorrow.
+  function addLessonCards(p, words, missed, dirs = ["rec", "prod"]) {
+    const now = Date.now();
+    for (const w of words)
+      for (const dir of dirs) {
+        const c = ensureCard(p, w, dir);
+        if (c.state === "new") p.cards[c.id] = SRS.grade(c, missed.has(w) ? SRS.AGAIN : SRS.GOOD, now);
+      }
+  }
+
+  // Words missed in a test become due right away.
+  function markMissed(p, words, dirs = ["rec", "prod"]) {
+    const now = Date.now();
+    for (const w of words)
+      for (const dir of dirs) {
+        const c = ensureCard(p, w, dir);
+        p.cards[c.id] = SRS.grade(c, SRS.AGAIN, now);
+      }
+  }
+
+  function resetNewToday(p) {
+    const today = Store.dayKey();
+    if (p.newToday.day !== today) p.newToday = { day: today, count: 0 };
+  }
+
+  function dueCards(p, now = Date.now()) {
+    return Object.values(p.cards)
+      .filter((c) => c.state !== "new" && c.due <= now)
+      .sort((a, b) => a.due - b.due);
+  }
+  function newCardsAvailable(p) {
+    resetNewToday(p);
+    const left = Math.max(0, p.settings.newPerDay - p.newToday.count);
+    return Object.values(p.cards).filter((c) => c.state === "new").slice(0, left);
+  }
+
+  function deckStats(p) {
+    const byWord = {};
+    for (const c of Object.values(p.cards)) {
+      if (c.dir === "glyph") continue;
+      // a word's level = its weakest card
+      const lvl = c.state === "new" ? 0 : c.state !== "review" ? 1 : c.interval < SRS.MATURE_DAYS ? 2 : 3;
+      byWord[c.word] = Math.min(byWord[c.word] ?? 9, lvl);
+    }
+    const v = Object.values(byWord);
+    return {
+      learning: v.filter((x) => x === 1).length,
+      young: v.filter((x) => x === 2).length,
+      mature: v.filter((x) => x === 3).length,
+      fresh: v.filter((x) => x === 0).length,
+    };
+  }
+
+  // ---------- layout ----------
+
+  function header(p) {
+    const today = p.xpByDay[Store.dayKey()] || 0;
+    const goalPct = Math.min(100, (100 * today) / p.settings.dailyGoal);
+    const due = dueCards(p).length;
+    return `
+      <header class="top">
+        <a href="#/home" class="brand">sona <span class="sp">${W("sona")?.glyph || ""}</span></a>
+        <nav>
+          <a href="#/home">Learn</a>
+          <a href="#/review">Review${due ? ` <span class="pill">${due}</span>` : ""}</a>
+          <a href="#/sets">Vocab sets</a>
+          <a href="#/dict">Dictionary</a>
+        </nav>
+        <div class="stats">
+          <span title="Streak">🔥 ${Store.displayStreak(p)}</span>
+          <span title="XP today / daily goal" class="goal"><span class="ring" style="--p:${goalPct}"></span>${today}/${p.settings.dailyGoal} XP</span>
+          <a href="#/profile" class="me" title="Profile">${esc(p.avatar)} ${esc(p.name)}</a>
+        </div>
+      </header>`;
+  }
+
+  function page(p, body) {
+    $app.innerHTML = header(p) + `<div class="page">${body}</div>`;
+    wireAudio();
+  }
+
+  // ---------- screens ----------
+
+  function screenProfiles() {
+    const list = Object.values(state.profiles);
+    $app.innerHTML = `
+      <div class="center-card">
+        <h1>sona <span class="sp">${W("sona")?.glyph || ""}</span></h1>
+        <p class="muted">learn toki pona — lessons + spaced repetition</p>
+        ${list.length ? `<h2>Who's learning?</h2><div class="profile-list">${list
+          .map((p) => `<button class="profile-btn" data-id="${esc(p.id)}"><span class="big">${esc(p.avatar)}</span>${esc(p.name)}<small>${esc(p.xp)} XP · 🔥 ${Store.displayStreak(p)}</small></button>`)
+          .join("")}</div>` : ""}
+        <h2>${list.length ? "Add a profile" : "Create your profile"}</h2>
+        <form id="newProfile" class="stack">
+          <input id="pname" maxlength="30" placeholder="Your name" required autocomplete="off">
+          <div class="avatars">${AVATARS.map((a, i) => `<label><input type="radio" name="av" value="${a}" ${i === 0 ? "checked" : ""}><span>${a}</span></label>`).join("")}</div>
+          <button class="btn primary">Start learning</button>
+        </form>
+      </div>`;
+    $app.querySelectorAll(".profile-btn").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.activeId = b.dataset.id;
+        persist();
+        go("#/home");
+      })
+    );
+    document.getElementById("newProfile").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pname").value.trim();
+      if (!name) return;
+      const av = $app.querySelector("input[name=av]:checked").value;
+      const p = Store.createProfile(name, av);
+      state.profiles[p.id] = p;
+      state.activeId = p.id;
+      if (persist()) go("#/home");
+    });
+  }
+
+  function screenHome(p) {
+    const prog = courseProgress(p);
+    const due = dueCards(p).length;
+    const fresh = newCardsAvailable(p).length;
+    const next = nextLesson(p);
+    const ds = deckStats(p);
+    const totalWords = Exercises.allCourseWords().length;
+    const nudge = due > 50;
+
+    let path = "";
+    units().forEach((u, ui) => {
+      const open = unitUnlocked(p, ui);
+      const done = u.lessons.filter((l) => lessonDone(p, l.id)).length + (testPassed(p, u.id) ? 1 : 0);
+      const tot = u.lessons.length + 1;
+      path += `<section class="unit ${open ? "" : "locked"}">
+        <div class="unit-head"><div><h3>Unit ${ui + 1}: ${esc(u.title)}</h3><small class="muted">${esc(u.book)}</small></div>
+        <div class="unit-prog">${done}/${tot}${bar((100 * done) / tot)}</div></div>
+        <div class="nodes">`;
+      u.lessons.forEach((l, li) => {
+        const ok = lessonUnlocked(p, ui, li);
+        const d = lessonDone(p, l.id);
+        const cls = d ? "done" : ok ? "current" : "locked";
+        path += `<a class="node ${cls}" style="--i:${li}" ${ok ? `href="#/lesson/${l.id}"` : ""} title="${esc(l.title)}">
+          <span class="dot">${d ? "✓" : ok ? "★" : "🔒"}</span><span class="lbl">${esc(l.title)}</span></a>`;
+      });
+      const testOk = open && unitLessonsDone(p, u);
+      const tp = testPassed(p, u.id);
+      path += `<a class="node test ${tp ? "done" : testOk ? "current" : "locked"}" style="--i:${u.lessons.length}" ${testOk ? `href="#/test/${u.id}"` : ""}>
+          <span class="dot">${tp ? "🏆" : testOk ? "📝" : "🔒"}</span><span class="lbl">Unit test${p.tests[u.id]?.best != null ? ` · best ${esc(p.tests[u.id].best)}%` : ""}</span></a>
+        </div></section>`;
+    });
+
+    // sitelen pona unit
+    const spOpen = spUnlocked(p);
+    const spDone = spGroups().filter((_, i) => lessonDone(p, "sp" + i)).length + (testPassed(p, "sp") ? 1 : 0);
+    path += `<section class="unit sp-unit ${spOpen ? "" : "locked"}">
+      <div class="unit-head"><div><h3>Final unit: sitelen pona <span class="sp">${W("sitelen").glyph}${W("pona").glyph}</span></h3>
+      <small class="muted">${spoken100(p) ? "Required to finish the course" : "Unlocks after the Unit " + units().length + " test — required for 100%"}</small></div>
+      <div class="unit-prog">${spDone}/${spGroups().length + 1}${bar((100 * spDone) / (spGroups().length + 1))}</div></div>`;
+    if (!spOpen) {
+      path += `<button class="btn" id="peek">👀 Peek early (optional)</button>`;
+    } else {
+      path += `<div class="nodes">`;
+      spGroups().forEach((g, i) => {
+        const ok = i === 0 || lessonDone(p, "sp" + (i - 1));
+        const d = lessonDone(p, "sp" + i);
+        path += `<a class="node ${d ? "done" : ok ? "current" : "locked"}" style="--i:${i}" ${ok ? `href="#/sp/${i}"` : ""}>
+          <span class="dot">${d ? "✓" : ok ? "★" : "🔒"}</span><span class="lbl">Glyphs: units ${g.map((x) => x.slice(1)).join(", ")}</span></a>`;
+      });
+      const tOk = spGroups().every((_, i) => lessonDone(p, "sp" + i));
+      const tp = testPassed(p, "sp");
+      path += `<a class="node test ${tp ? "done" : tOk ? "current" : "locked"}" style="--i:${spGroups().length}" ${tOk ? `href="#/sptest"` : ""}>
+        <span class="dot">${tp ? "🏆" : tOk ? "📝" : "🔒"}</span><span class="lbl">sitelen pona test</span></a></div>`;
+    }
+    path += `</section>`;
+
+    page(
+      p,
+      `<div class="home-grid">
+        <aside class="side">
+          <div class="card ${due ? "hot" : ""}">
+            <h2>🧠 Reviews</h2>
+            ${due || fresh
+              ? `<p><b>${due}</b> due now${fresh ? ` · <b>${fresh}</b> new` : ""}</p><a class="btn primary wide" href="#/review">Review now</a>`
+              : `<p class="muted">Nothing due. Your next review: ${nextDueText(p)}</p>`}
+            <p class="tiny muted">Reviews are what make words stick. Do them first, every day.</p>
+          </div>
+          <div class="card">
+            <h2>▶ Continue</h2>
+            ${next
+              ? `${nudge ? `<p class="warn">You have ${due} reviews waiting — clear some before adding new words.</p>` : ""}
+                 <a class="btn ${nudge ? "" : "primary"} wide" href="${next.hash}">${esc(next.label)}</a>`
+              : `<p>🎉 Course complete! Keep reviewing to keep words fresh.</p>`}
+          </div>
+          <div class="card">
+            <h2>📈 Progress</h2>
+            <p>Course: ${prog.done}/${prog.total} steps</p>${bar(prog.pct)}
+            <p>Words: ${ds.learning + ds.young + ds.mature}/${totalWords} learned</p>
+            <div class="stackbar" title="learning / young / mature">
+              <div class="l" style="flex:${ds.learning}"></div><div class="y" style="flex:${ds.young}"></div><div class="m" style="flex:${ds.mature}"></div><div class="r" style="flex:${Math.max(0, totalWords - ds.learning - ds.young - ds.mature)}"></div>
+            </div>
+            <p class="tiny"><span class="key l"></span>learning ${ds.learning} <span class="key y"></span>young ${ds.young} <span class="key m"></span>mature ${ds.mature}</p>
+          </div>
+        </aside>
+        <div class="path">${path}</div>
+      </div>`
+    );
+    const peek = document.getElementById("peek");
+    if (peek)
+      peek.addEventListener("click", () => {
+        p.sitelenPeek = true;
+        persist();
+        render();
+      });
+  }
+
+  function nextDueText(p) {
+    const upcoming = Object.values(p.cards).filter((c) => c.state !== "new").map((c) => c.due);
+    if (!upcoming.length) return "after your first lesson";
+    const ms = Math.min(...upcoming) - Date.now();
+    if (ms < 3600e3) return "in " + Math.max(1, Math.round(ms / 60e3)) + " min";
+    if (ms < 86400e3) return "in " + Math.round(ms / 3600e3) + " h";
+    return "in " + Math.round(ms / 86400e3) + " days";
+  }
+
+  // ---------- lesson player ----------
+  //
+  // Shared by lessons, unit tests and sitelen pona. `opts`:
+  //   kind: "lesson" | "test"  (tests: no retries of wrong answers, pass mark 80%)
+  //   onFinish(result) → called with { correct, total, missedWords }
+
+  function screenPlayer(p, exercises, opts) {
+    if (!exercises) return go("#/home");
+    const queue = exercises.slice();
+    const graded = queue.filter((e) => !["notes", "intro", "glyphs"].includes(e.type)).length;
+    let pos = 0;
+    let correct = 0, answered = 0;
+    const missed = new Set();
+    const singleMissed = new Set(); // missed on a single-word question
+    const isTest = opts.kind === "test";
+
+    function draw() {
+      if (pos >= queue.length) return finish();
+      const ex = queue[pos];
+      const pct = (100 * pos) / queue.length;
+      $app.innerHTML = `
+        <div class="player">
+          <div class="player-top"><a href="#/home" class="icon-btn" title="Quit">✕</a>${bar(pct, "thick")}<span class="muted">${esc(opts.title)}</span></div>
+          <div class="ex" id="ex"></div>
+          <div class="feedback" id="fb"></div>
+        </div>`;
+      renderExercise(ex);
+    }
+
+    function footer(html) {
+      document.getElementById("fb").innerHTML = html;
+    }
+
+    // Called by every graded exercise. `word` = which word this tested (for the deck).
+    function result(ok, ex, shownAnswer, note = "") {
+      answered++;
+      p.stats.answered++;
+      if (ok) {
+        correct++;
+        p.stats.correct++;
+        Store.addXP(p, 1);
+      } else {
+        for (const w of wordsOf(ex)) missed.add(w);
+        if (ex.word) singleMissed.add(ex.word);
+        // In lessons, wrong exercises come back at the end (not in tests).
+        if (!isTest) queue.push({ ...ex, retry: true });
+      }
+      const fb = document.getElementById("fb");
+      fb.className = "feedback " + (ok ? "good" : "bad");
+      footer(`
+        <div class="fb-msg">${ok ? "✅ Correct!" : "❌ Not quite."} ${note}
+          ${!ok || note ? `<div>Answer: <b>${shownAnswer}</b></div>` : ""}</div>
+        <button class="btn ${ok ? "primary" : "danger"}" id="next">Continue ⏎</button>`);
+      const next = document.getElementById("next");
+      next.focus();
+      next.addEventListener("click", () => {
+        pos++;
+        draw();
+      });
+    }
+
+    function wordsOf(ex) {
+      if (ex.word) return [ex.word];
+      if (ex.type === "match") return ex.pairs.map((x) => x[0]);
+      if (ex.type === "tiles") return ex.answer.split(" ").filter((w) => W(w));
+      return [];
+    }
+
+    function continueOnly(label = "Continue ⏎") {
+      footer(`<span></span><button class="btn primary" id="next">${label}</button>`);
+      const n = document.getElementById("next");
+      n.focus();
+      n.addEventListener("click", () => {
+        pos++;
+        draw();
+      });
+    }
+
+    function renderExercise(ex) {
+      const box = document.getElementById("ex");
+      const showG = p.settings.showGlyphs || opts.glyphs;
+      const retry = ex.retry ? `<p class="retry">↻ Let's try that one again</p>` : "";
+
+      if (ex.type === "notes") {
+        box.innerHTML = `<h2>📖 ${esc(ex.title)}</h2><div class="notes">${ex.notes.map((n) => `<p>${n}</p>`).join("")}</div>`;
+        return continueOnly("Got it ⏎");
+      }
+      if (ex.type === "intro") {
+        const w = W(ex.word);
+        box.innerHTML = `<p class="label">New word</p>
+          <div class="word-card">
+            <div class="big-word">${esc(ex.word)} ${audioBtn(ex.word)}</div>
+            ${glyph(ex.word, "huge")}
+            <div class="def">${esc(w.def)}</div>
+            ${w.pu ? `<div class="pu muted"><b>pu:</b> ${esc(w.pu)}</div>` : ""}
+          </div>`;
+        wireAudio(box);
+        play(ex.word);
+        return continueOnly();
+      }
+      if (ex.type === "glyphs") {
+        box.innerHTML = `<h2>New glyphs</h2><p class="muted">Look at each one — many are little pictures of the meaning.</p>
+          <div class="glyph-grid">${ex.words.map((w) => `<div>${glyph(w, "big")}<span>${esc(w)}</span><small>${esc(gloss(w))}</small></div>`).join("")}</div>`;
+        return continueOnly();
+      }
+      if (ex.type === "mc") return renderMC(box, ex, retry, showG);
+      if (ex.type === "typeEn" || ex.type === "typeTp") return renderType(box, ex, retry, showG);
+      if (ex.type === "match") return renderMatch(box, ex, retry);
+      if (ex.type === "tiles") return renderTiles(box, ex, retry);
+    }
+
+    function renderMC(box, ex, retry, showG) {
+      let q, optLabel;
+      switch (ex.ask) {
+        case "tp2en":
+          q = `What does <b class="tp">${esc(ex.word)}</b> mean? ${audioBtn(ex.word)} ${showG ? glyph(ex.word) : ""}`;
+          optLabel = (o) => esc(gloss(o));
+          break;
+        case "en2tp":
+          q = `Which word means <b>“${esc(gloss(ex.word))}”</b>?`;
+          optLabel = (o) => esc(o);
+          break;
+        case "audio":
+          q = `Listen — which word is it? <button class="icon-btn big" data-play="${esc(ex.word)}">🔊</button>`;
+          optLabel = (o) => esc(o);
+          break;
+        case "glyph2tp":
+          q = `Which word is this glyph?<div>${glyph(ex.word, "huge")}</div>`;
+          optLabel = (o) => esc(o);
+          break;
+        case "tp2glyph":
+          q = `Which glyph is <b class="tp">${esc(ex.word)}</b>?`;
+          optLabel = (o) => glyph(o, "big");
+          break;
+        case "sent":
+          q = `Translate: <b class="tp">${esc(ex.prompt)}</b>`;
+          optLabel = (o) => esc(o);
+          break;
+      }
+      box.innerHTML = `${retry}<h2 class="q">${q}</h2>
+        <div class="options">${ex.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd> ${optLabel(o)}</button>`).join("")}</div>`;
+      wireAudio(box);
+      if (ex.ask === "audio") play(ex.word);
+      footer("");
+      const choose = (i) => {
+        if (box.dataset.done) return;
+        box.dataset.done = "1";
+        const pick = ex.options[i];
+        const ok = pick === ex.answer;
+        box.querySelectorAll(".opt").forEach((b, j) => {
+          b.disabled = true;
+          if (ex.options[j] === ex.answer) b.classList.add("right");
+          else if (j === i) b.classList.add("wrong");
+        });
+        const ans = ex.ask === "sent" ? esc(ex.answer) : ex.ask === "tp2glyph" ? esc(ex.answer) + " " + glyph(ex.answer) : `${esc(ex.word)} = ${esc(gloss(ex.word))}`;
+        result(ok, ex, ans);
+      };
+      box.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => choose(+b.dataset.i)));
+      keyHandler = (e) => {
+        const n = parseInt(e.key, 10);
+        if (n >= 1 && n <= ex.options.length && !box.dataset.done) choose(n - 1);
+      };
+    }
+
+    function renderType(box, ex, retry, showG) {
+      const toEn = ex.type === "typeEn";
+      const q = toEn
+        ? `Type the meaning of <b class="tp">${esc(ex.word)}</b> ${audioBtn(ex.word)} ${showG ? glyph(ex.word) : ""}`
+        : `Type the toki pona word for <b>“${esc(gloss(ex.word))}”</b>`;
+      box.innerHTML = `${retry}<h2 class="q">${q}</h2>
+        <form id="tf"><input id="ti" class="type-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${toEn ? "in English" : "in toki pona"}"></form>`;
+      wireAudio(box);
+      footer(`<span class="muted tiny">${toEn ? "Any meaning from the dictionary counts." : ""}</span><button class="btn primary" id="check">Check ⏎</button>`);
+      const input = document.getElementById("ti");
+      input.focus();
+      const check = () => {
+        if (box.dataset.done || !input.value.trim()) return;
+        box.dataset.done = "1";
+        input.disabled = true;
+        const r = toEn
+          ? Answers.checkEnglish(input.value, Answers.meaningsFromDef(W(ex.word).def))
+          : Answers.checkTokiPona(input.value, ex.word);
+        const full = `${esc(ex.word)} = ${esc(W(ex.word).def)}`;
+        result(r.correct, ex, full, r.typo ? "(watch the spelling)" : "");
+      };
+      document.getElementById("tf").addEventListener("submit", (e) => {
+        e.preventDefault();
+        check();
+      });
+      document.getElementById("check").addEventListener("click", check);
+    }
+
+    function renderMatch(box, ex, retry) {
+      const left = Exercises.shuffle(ex.pairs.map((x) => x[0]));
+      const right = Exercises.shuffle(ex.pairs.map((x) => x[0]));
+      const rightLabel = (w) => (ex.glyph ? glyph(w, "big") : esc(gloss(w)));
+      box.innerHTML = `${retry}<h2 class="q">Tap the matching pairs</h2>
+        <div class="match"><div>${left.map((w) => `<button class="opt m" data-side="l" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
+        <div>${right.map((w) => `<button class="opt m" data-side="r" data-w="${esc(w)}">${rightLabel(w)}</button>`).join("")}</div></div>`;
+      footer("");
+      let sel = null, mistakes = 0, matched = 0;
+      box.querySelectorAll(".m").forEach((b) =>
+        b.addEventListener("click", () => {
+          if (b.disabled) return;
+          if (!sel || sel.dataset.side === b.dataset.side) {
+            if (sel) sel.classList.remove("sel");
+            sel = b;
+            b.classList.add("sel");
+            return;
+          }
+          if (sel.dataset.w === b.dataset.w) {
+            [sel, b].forEach((x) => {
+              x.classList.remove("sel");
+              x.classList.add("right");
+              x.disabled = true;
+            });
+            matched++;
+            if (sel.dataset.side === "l") play(sel.dataset.w);
+            else play(b.dataset.w);
+            sel = null;
+            if (matched === ex.pairs.length) {
+              const ok = mistakes === 0;
+              result(ok, ex, ex.pairs.map((x) => `${esc(x[0])} = ${esc(gloss(x[0]))}`).join(" · "), ok ? "" : `(${mistakes} mistake${mistakes > 1 ? "s" : ""})`);
+            }
+          } else {
+            mistakes++;
+            const s = sel;
+            [s, b].forEach((x) => x.classList.add("wrong"));
+            setTimeout(() => [s, b].forEach((x) => x.classList.remove("wrong", "sel")), 500);
+            sel = null;
+          }
+        })
+      );
+    }
+
+    function renderTiles(box, ex, retry) {
+      box.innerHTML = `${retry}<h2 class="q">Write this in toki pona:<br><b>${esc(ex.en)}</b></h2>
+        <div class="answer-line" id="line"></div>
+        <div class="tiles" id="bank">${ex.tiles.map((t, i) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join("")}</div>`;
+      footer(`<span></span><button class="btn primary" id="check">Check ⏎</button>`);
+      const line = document.getElementById("line");
+      const bank = document.getElementById("bank");
+      bank.querySelectorAll(".tile").forEach((t) =>
+        t.addEventListener("click", () => {
+          if (box.dataset.done) return;
+          // move the tile between the bank and the answer line
+          (t.parentElement === bank ? line : bank).appendChild(t);
+          t.blur(); // so Enter means "Check", not "click this tile again"
+        })
+      );
+      const check = () => {
+        if (box.dataset.done || !line.children.length) return;
+        box.dataset.done = "1";
+        const built = [...line.children].map((t) => t.textContent).join(" ");
+        const r = Answers.checkTokiPona(built, [ex.answer, ...ex.alt]);
+        result(r.correct && !r.typo, ex, esc(ex.answer));
+      };
+      document.getElementById("check").addEventListener("click", check);
+    }
+
+    function finish() {
+      const pct = answered ? Math.round((100 * correct) / answered) : 100;
+      // For tests, score only counts first attempts (there are no retries anyway).
+      const score = isTest ? Math.round((100 * correct) / Math.max(1, graded)) : pct;
+      const out = opts.onFinish({ correct, answered, score, missed, singleMissed });
+      persist();
+      $app.innerHTML = `
+        <div class="center-card done-card">
+          <h1>${out.passed === false ? "😬 Not yet" : "🎉 " + (out.headline || "Nice work!")}</h1>
+          <p class="score">${score}%</p>
+          <p>${correct} of ${answered} correct · +${out.xp} XP</p>
+          ${out.message ? `<p>${out.message}</p>` : ""}
+          ${missed.size ? `<p class="muted">Practise these: ${[...missed].map((w) => `<b>${esc(w)}</b>`).join(", ")} — they're in your review deck.</p>` : ""}
+          <div class="row">${out.retryHash ? `<a class="btn" href="${out.retryHash}">Try again</a>` : ""}<a class="btn primary" href="#/home">Continue</a></div>
+        </div>`;
+    }
+
+    draw();
+  }
+
+  // Keyboard: Enter presses the visible Continue/Check; number keys pick options.
+  let keyHandler = null;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" && document.activeElement.closest("form")) return; // form submit handles it
+      const btn = document.getElementById("next") || document.getElementById("check");
+      if (btn && tag !== "BUTTON") {
+        e.preventDefault();
+        btn.click();
+      }
+      return;
+    }
+    if (document.activeElement?.tagName === "INPUT") return;
+    if (keyHandler) keyHandler(e);
+  });
+  window.addEventListener("hashchange", () => (keyHandler = null));
+
+  function startLesson(p, id) {
+    const found = Exercises.findLesson(id);
+    if (!found) return go("#/home");
+    const ui = units().indexOf(found.unit);
+    const li = found.unit.lessons.indexOf(found.lesson);
+    if (!lessonUnlocked(p, ui, li)) return go("#/home");
+    screenPlayer(p, Exercises.buildLesson(id), {
+      kind: "lesson",
+      title: found.lesson.title,
+      onFinish: ({ score, missed }) => {
+        const first = !lessonDone(p, id);
+        const rec = (p.lessons[id] ??= { done: false, best: 0, times: 0 });
+        rec.done = true;
+        rec.times++;
+        rec.best = Math.max(rec.best, score);
+        addLessonCards(p, found.lesson.words, missed);
+        const xp = XP.lesson + (missed.size === 0 ? XP.perfect : 0);
+        Store.addXP(p, xp);
+        return {
+          xp,
+          headline: first ? "Lesson complete!" : "Lesson replayed!",
+          message: first ? `${found.lesson.words.length} new words added to your review deck.` : "",
+        };
+      },
+    });
+  }
+
+  function startTest(p, unitId) {
+    const ui = units().findIndex((u) => u.id === unitId);
+    if (ui < 0 || !unitUnlocked(p, ui) || !unitLessonsDone(p, units()[ui])) return go("#/home");
+    screenPlayer(p, Exercises.buildTest(unitId), {
+      kind: "test",
+      title: `Unit ${ui + 1} test`,
+      onFinish: ({ score, missed, singleMissed }) => {
+        const rec = (p.tests[unitId] ??= { passed: false, best: 0 });
+        rec.best = Math.max(rec.best, score);
+        const passed = score >= 80;
+        // Only words tested on their own count as "missed" here — one wrong
+        // sentence shouldn't reset every word in it.
+        const missedWords = [...missed].filter((w) => singleMissed.has(w));
+        if (missedWords.length) markMissed(p, missedWords);
+        let xp = 0;
+        if (passed) {
+          xp = rec.passed ? 5 : XP.test;
+          rec.passed = true;
+          Store.addXP(p, xp);
+        }
+        return {
+          passed,
+          xp,
+          headline: "Test passed!",
+          message: passed ? (ui + 1 < units().length ? `Unit ${ui + 2} unlocked.` : "Spoken course finished — sitelen pona unlocked!") : "You need 80% to pass. Review the missed words, then try again.",
+          retryHash: passed ? null : "#/test/" + unitId,
+        };
+      },
+    });
+  }
+
+  function startGlyphLesson(p, i) {
+    if (!spUnlocked(p) || !(i === 0 || lessonDone(p, "sp" + (i - 1)))) return go("#/home");
+    const words = Exercises.glyphWords(i);
+    screenPlayer(p, Exercises.buildGlyphLesson(i), {
+      kind: "lesson",
+      glyphs: true,
+      title: "sitelen pona " + (i + 1),
+      onFinish: ({ score, missed }) => {
+        const rec = (p.lessons["sp" + i] ??= { done: false, best: 0, times: 0 });
+        rec.done = true;
+        rec.times++;
+        rec.best = Math.max(rec.best, score);
+        addLessonCards(p, words, missed, ["glyph"]);
+        Store.addXP(p, XP.lesson);
+        return { xp: XP.lesson, headline: "Glyphs learned!", message: `${words.length} glyph cards added to your review deck.` };
+      },
+    });
+  }
+
+  function startGlyphTest(p) {
+    if (!spUnlocked(p) || !spGroups().every((_, i) => lessonDone(p, "sp" + i))) return go("#/home");
+    screenPlayer(p, Exercises.buildGlyphTest(), {
+      kind: "test",
+      glyphs: true,
+      title: "sitelen pona test",
+      onFinish: ({ score, missed }) => {
+        const rec = (p.tests.sp ??= { passed: false, best: 0 });
+        rec.best = Math.max(rec.best, score);
+        const passed = score >= 80;
+        if (missed.size) markMissed(p, [...missed], ["glyph"]);
+        let xp = 0;
+        if (passed) {
+          xp = rec.passed ? 5 : XP.test;
+          rec.passed = true;
+          Store.addXP(p, xp);
+        }
+        return { passed, xp, headline: "sitelen pona mastered!", retryHash: passed ? null : "#/sptest" };
+      },
+    });
+  }
+
+  // ---------- review session (the spaced-repetition part) ----------
+
+  function screenReview(p) {
+    resetNewToday(p);
+    // Build the queue: due cards first, then today's allowance of new cards.
+    let queue = [...dueCards(p), ...newCardsAvailable(p)].map((c) => c.id);
+    let done = 0, right = 0;
+    const startTotal = queue.length;
+
+    if (!queue.length) {
+      return page(p, `<div class="center-card"><h1>✨ All caught up</h1><p>No reviews due. Next one ${nextDueText(p)}.</p>
+        <p class="muted">Want more? Do a lesson, or add a vocab set to your deck.</p>
+        <div class="row"><a class="btn primary" href="#/home">Learn</a><a class="btn" href="#/sets">Vocab sets</a></div></div>`);
+    }
+
+    function draw() {
+      // learning cards due soon get pulled back in (learn-ahead), like Anki
+      if (!queue.length) {
+        const soon = dueCards(p, Date.now() + LEARN_AHEAD_MS).map((c) => c.id);
+        queue = soon;
+      }
+      if (!queue.length) return finished();
+      const card = p.cards[queue[0]];
+      const isNew = card.state === "new";
+      let prompt, placeholder;
+      if (card.dir === "rec") {
+        prompt = `<div class="big-word tp">${esc(card.word)} ${audioBtn(card.word)}</div>${p.settings.showGlyphs ? glyph(card.word, "big") : ""}<p class="muted">Type the meaning</p>`;
+        placeholder = "in English";
+      } else if (card.dir === "prod") {
+        prompt = `<div class="big-word">“${esc(gloss(card.word))}”</div><p class="muted">Type the toki pona word</p>`;
+        placeholder = "in toki pona";
+      } else {
+        prompt = `${glyph(card.word, "huge")}<p class="muted">Which word is this glyph?</p>`;
+        placeholder = "in toki pona";
+      }
+      $app.innerHTML = `
+        <div class="player">
+          <div class="player-top"><a href="#/home" class="icon-btn" title="Stop">✕</a>${bar((100 * done) / Math.max(1, startTotal), "thick")}<span class="muted">${queue.length} left</span></div>
+          <div class="ex review-card">
+            ${isNew ? `<span class="badge">new card</span>` : card.leech ? `<span class="badge warn">leech — this one's tricky</span>` : ""}
+            ${prompt}
+            <form id="rf"><input id="ri" class="type-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${placeholder}"></form>
+          </div>
+          <div class="feedback" id="fb"><span class="muted tiny">Don't know? Leave it blank and press Enter.</span><button class="btn primary" id="check">Show answer ⏎</button></div>
+        </div>`;
+      wireAudio();
+      const input = document.getElementById("ri");
+      input.focus();
+      if (card.dir === "rec" && !p.settings.showGlyphs) play(card.word);
+      const reveal = () => {
+        if (input.disabled) return;
+        input.disabled = true;
+        const val = input.value;
+        let r = { correct: false, typo: false };
+        if (val.trim()) {
+          r = card.dir === "rec"
+            ? Answers.checkEnglish(val, Answers.meaningsFromDef(W(card.word).def))
+            : Answers.checkTokiPona(val, card.word);
+          // particles have no typeable meaning — any attempt is self-graded
+          if (card.dir === "rec" && !Answers.meaningsFromDef(W(card.word).def).length) r = { correct: true, typo: false, self: true };
+        }
+        const suggested = !val.trim() ? SRS.AGAIN : r.self ? SRS.GOOD : r.correct ? (r.typo ? SRS.HARD : SRS.GOOD) : SRS.AGAIN;
+        const now = Date.now();
+        const labels = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
+        const fb = document.getElementById("fb");
+        fb.className = "feedback " + (suggested >= 3 ? "good" : suggested === 2 ? "meh" : "bad");
+        fb.innerHTML = `
+          <div class="fb-msg">${!val.trim() ? "Here's the answer:" : r.self ? "Check yourself:" : r.correct ? (r.typo ? "✅ Right (check spelling)" : "✅ Correct!") : "❌ Not quite."}
+            <div><b class="tp">${esc(card.word)}</b> ${glyph(card.word)} ${audioBtn(card.word)} — ${esc(W(card.word).def)}</div></div>
+          <div class="grades">${[1, 2, 3, 4]
+            .map((g) => `<button class="btn grade g${g} ${g === suggested ? "suggested" : ""}" data-g="${g}"><kbd>${g}</kbd> ${labels[g]}<small>${SRS.previewLabel(card, g, now)}</small></button>`)
+            .join("")}</div>`;
+        wireAudio(fb);
+        play(card.word);
+        fb.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => gradeIt(+b.dataset.g)));
+        fb.querySelector(".suggested").focus();
+        keyHandler = (e) => {
+          const n = parseInt(e.key, 10);
+          if (n >= 1 && n <= 4) gradeIt(n);
+        };
+      };
+      const gradeIt = (g) => {
+        keyHandler = null;
+        const now = Date.now();
+        const wasNew = card.state === "new";
+        const next = SRS.grade(card, g, now);
+        p.cards[card.id] = next;
+        if (wasNew) p.newToday.count++;
+        p.stats.answered++;
+        if (g >= 2) {
+          p.stats.correct++;
+          right++;
+        }
+        Store.addXP(p, XP.review);
+        done++;
+        queue.shift();
+        // still learning and due within 20 min → back of the queue
+        if (next.state !== "review" && next.due - now < LEARN_AHEAD_MS) queue.push(card.id);
+        persist();
+        draw();
+      };
+      document.getElementById("rf").addEventListener("submit", (e) => {
+        e.preventDefault();
+        reveal();
+      });
+      document.getElementById("check").addEventListener("click", reveal);
+    }
+
+    function finished() {
+      persist();
+      page(p, `<div class="center-card done-card"><h1>🎉 Reviews done!</h1>
+        <p>${done} cards · ${done ? Math.round((100 * right) / done) : 0}% remembered · +${done * XP.review} XP</p>
+        <p class="muted">Next review ${nextDueText(p)}.</p><a class="btn primary" href="#/home">Back to learning</a></div>`);
+    }
+
+    draw();
+  }
+
+  // ---------- vocab sets & flashcards ----------
+
+  function allSets(p) {
+    const sets = [];
+    units().forEach((u, i) =>
+      sets.push({ id: "unit-" + u.id, title: `Unit ${i + 1}: ${u.title}`, words: u.lessons.flatMap((l) => l.words), group: "Course units" })
+    );
+    for (const s of window.VOCAB_SETS) sets.push({ ...s, group: "Themes" });
+    const vals = Object.values(window.WORDS);
+    sets.push({ id: "all-pu", title: "All pu words", words: vals.filter((w) => w.book === "pu").map((w) => w.word), group: "Big sets" });
+    sets.push({ id: "ku-suli", title: "ku suli (extra common words)", words: vals.filter((w) => w.book === "ku suli").map((w) => w.word), group: "Big sets" });
+    sets.push({ id: "starred", title: "⭐ My starred words", words: p.starred.filter((w) => W(w)), group: "Mine" });
+    return sets;
+  }
+
+  function screenSets(p) {
+    const sets = allSets(p);
+    const groups = [...new Set(sets.map((s) => s.group))];
+    page(p, `<h1>Vocab sets</h1>
+      <p class="muted">Browse any set as flashcards, or add it to your review deck so spaced repetition takes over. New cards enter at ${p.settings.newPerDay}/day (change in Profile).</p>
+      ${groups
+        .map((g) => `<h2>${esc(g)}</h2><div class="set-grid">${sets
+          .filter((s) => s.group === g)
+          .map((s) => {
+            const inDeck = s.words.filter((w) => p.cards[w + ":rec"]).length;
+            return `<div class="card set">
+              <h3>${esc(s.title)}</h3>
+              <p class="tiny muted">${s.words.length} words · ${inDeck} in your deck</p>
+              ${bar(s.words.length ? (100 * inDeck) / s.words.length : 0)}
+              <p class="set-preview">${s.words.slice(0, 8).map((w) => esc(w)).join(" · ")}${s.words.length > 8 ? " …" : ""}</p>
+              <div class="row">${s.words.length ? `<a class="btn" href="#/flash/${s.id}">Flashcards</a>` : `<span class="muted tiny">Star words in the dictionary</span>`}
+              ${s.words.length && inDeck < s.words.length ? `<button class="btn primary" data-add="${s.id}">+ Add to deck</button>` : ""}</div>
+            </div>`;
+          })
+          .join("")}</div>`)
+        .join("")}`);
+    $app.querySelectorAll("[data-add]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const s = sets.find((x) => x.id === b.dataset.add);
+        let added = 0;
+        for (const w of s.words)
+          for (const dir of ["rec", "prod"])
+            if (!p.cards[w + ":" + dir]) {
+              ensureCard(p, w, dir);
+              added++;
+            }
+        persist();
+        render();
+        showToast(`${added} new cards queued — they'll appear in Review (${p.settings.newPerDay}/day).`);
+      })
+    );
+  }
+
+  function showToast(msg) {
+    document.querySelectorAll(".toast").forEach((t) => t.remove());
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  function screenFlash(p, setId) {
+    const set = allSets(p).find((s) => s.id === setId);
+    if (!set || !set.words.length) return go("#/sets");
+    let order = set.words.slice();
+    let i = 0, flipped = false, reverse = false;
+    function draw() {
+      const w = order[i];
+      const front = reverse ? `<div class="big-word">“${esc(gloss(w))}”</div>` : `<div class="big-word tp">${esc(w)}</div>${p.settings.showGlyphs ? glyph(w, "big") : ""}`;
+      const back = `<div class="big-word tp">${esc(w)} ${audioBtn(w)}</div>${glyph(w, "big")}<div class="def">${esc(W(w).def)}</div>${W(w).pu ? `<div class="pu muted"><b>pu:</b> ${esc(W(w).pu)}</div>` : ""}`;
+      page(p, `<div class="flash-wrap">
+        <div class="row between"><a href="#/sets">← Sets</a><b>${esc(set.title)}</b><span>${i + 1}/${order.length}</span></div>
+        <button class="flashcard ${flipped ? "flipped" : ""}" id="fc">${flipped ? back : front}<span class="tiny muted">${flipped ? "" : "click or Space to flip"}</span></button>
+        <div class="row center">
+          <button class="btn" id="prev">← Prev</button><button class="btn" id="shuf">🔀 Shuffle</button>
+          <button class="btn" id="rev">${reverse ? "EN → tp" : "tp → EN"}</button><button class="btn primary" id="nxt">Next →</button>
+        </div>
+        <p class="tiny muted center">Flashcards here don't affect your schedule. For real memorising, use “Add to deck” + Review.</p></div>`);
+      document.getElementById("fc").addEventListener("click", flip);
+      document.getElementById("prev").addEventListener("click", () => move(-1));
+      document.getElementById("nxt").addEventListener("click", () => move(1));
+      document.getElementById("shuf").addEventListener("click", () => {
+        order = Exercises.shuffle(order);
+        i = 0;
+        flipped = false;
+        draw();
+      });
+      document.getElementById("rev").addEventListener("click", () => {
+        reverse = !reverse;
+        flipped = false;
+        draw();
+      });
+      if (flipped) play(w);
+    }
+    function flip() {
+      flipped = !flipped;
+      draw();
+    }
+    function move(d) {
+      i = (i + d + order.length) % order.length;
+      flipped = false;
+      draw();
+    }
+    keyHandler = (e) => {
+      if (e.key === " ") {
+        e.preventDefault();
+        flip();
+      } else if (e.key === "ArrowRight") move(1);
+      else if (e.key === "ArrowLeft") move(-1);
+    };
+    draw();
+  }
+
+  // ---------- dictionary ----------
+
+  function screenDict(p) {
+    const all = Object.values(window.WORDS).sort((a, b) => a.word.localeCompare(b.word));
+    page(p, `<h1>Dictionary</h1>
+      <p class="muted">${all.length} words from <a href="https://linku.la" target="_blank" rel="noopener">linku</a> (the data behind nimi.li). ⭐ a word to add it to your starred set.</p>
+      <div class="filters">
+        <input id="q" placeholder="Search toki pona or English…" autocomplete="off">
+        <select id="book"><option value="">All books</option><option value="pu">pu (core 120)</option><option value="ku suli">ku suli</option><option value="ku lili">ku lili</option><option value="none">other</option></select>
+        <select id="cat"><option value="">All usage</option><option>core</option><option>common</option><option>uncommon</option><option>obscure</option></select>
+      </div>
+      <div id="dlist" class="dict"></div>`);
+    const q = document.getElementById("q"), book = document.getElementById("book"), cat = document.getElementById("cat");
+    const list = document.getElementById("dlist");
+    function draw() {
+      const s = q.value.trim().toLowerCase();
+      const rows = all.filter(
+        (w) =>
+          (!book.value || w.book === book.value) &&
+          (!cat.value || w.category === cat.value) &&
+          (!s || w.word.includes(s) || w.def.toLowerCase().includes(s))
+      );
+      list.innerHTML = rows.length
+        ? rows
+            .map((w) => {
+              const known = p.cards[w.word + ":rec"] && p.cards[w.word + ":rec"].state !== "new";
+              return `<details class="drow"><summary>
+                <span class="sp gl">${w.glyph || ""}</span><b class="tp">${esc(w.word)}</b>
+                <span class="def">${esc(w.def)}</span>
+                <span class="tags">${known ? `<span class="tag ok">learned</span>` : ""}<span class="tag">${esc(w.book)}</span></span>
+                ${audioBtn(w.word)}<button class="icon-btn star" data-star="${esc(w.word)}" title="Star">${p.starred.includes(w.word) ? "⭐" : "☆"}</button>
+              </summary>
+              <div class="dmore">${w.pu ? `<p><b>pu definition:</b> ${esc(w.pu)}</p>` : ""}${w.emoji ? `<p>Emoji: ${w.emoji}</p>` : ""}
+              <p class="tiny muted">Usage: ${esc(w.category)}${w.audioAuthor ? ` · audio: ${esc(w.audioAuthor)}` : ""} · <a href="https://nimi.li/${encodeURIComponent(w.word)}" target="_blank" rel="noopener">nimi.li</a></p></div>
+              </details>`;
+            })
+            .join("")
+        : `<p class="muted">No words match.</p>`;
+      wireAudio(list);
+      list.querySelectorAll("[data-star]").forEach((b) =>
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          const w = b.dataset.star;
+          p.starred = p.starred.includes(w) ? p.starred.filter((x) => x !== w) : [...p.starred, w];
+          persist();
+          b.textContent = p.starred.includes(w) ? "⭐" : "☆";
+        })
+      );
+    }
+    [q, book, cat].forEach((el) => el.addEventListener("input", draw));
+    draw();
+    q.focus();
+  }
+
+  // ---------- profile ----------
+
+  function heatmap(p) {
+    // 12 weeks, columns = weeks, rows = Mon..Sun
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+    const start = new Date(today);
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 7 * 11);
+    let cells = "";
+    for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+      const k = Store.dayKey(d.getTime());
+      const xp = p.xpByDay[k] || 0;
+      const lvl = xp === 0 ? 0 : xp < p.settings.dailyGoal / 2 ? 1 : xp < p.settings.dailyGoal ? 2 : 3;
+      cells += `<div class="hm l${lvl}" title="${k}: ${xp} XP"></div>`;
+    }
+    return `<div class="heatmap">${cells}</div>`;
+  }
+
+  function statBlock(s) {
+    return `<div class="statgrid">
+      <div><b>${esc(s.xp)}</b><span>XP</span></div>
+      <div><b>🔥 ${esc(s.streak)}</b><span>streak (best ${esc(s.longest)})</span></div>
+      <div><b>${esc(s.wordsLearned)}</b><span>words learned</span></div>
+      <div><b>${esc(s.wordsMature)}</b><span>mature words</span></div>
+      <div><b>${esc(s.lessonsDone)}</b><span>lessons</span></div>
+      <div><b>${esc(s.testsPassed)}</b><span>tests passed</span></div>
+      <div><b>${esc(s.accuracy)}%</b><span>accuracy</span></div>
+    </div>`;
+  }
+
+  function screenProfile(p) {
+    const me = Store.summary(p);
+    const friends = Object.values(p.friends);
+    const backups = store.backups();
+    page(p, `<h1>${esc(p.avatar)} ${esc(p.name)}</h1>
+      <div class="card">${statBlock(me)}<h3>Last 12 weeks</h3>${heatmap(p)}</div>
+
+      <div class="card"><h2>👥 Compare with a friend</h2>
+        ${friends.length
+          ? `<div class="compare"><div><h3>${esc(p.avatar)} You</h3>${statBlock(me)}</div>${friends
+              .map((f) => `<div><h3>${esc(f.avatar)} ${esc(f.name)}</h3>${statBlock(f)}<p class="tiny muted">from their file exported ${f.exported ? new Date(f.exported).toLocaleString() : "?"}</p></div>`)
+              .join("")}</div>`
+          : `<p class="muted">Ask your friend to <b>Export progress</b> and send you the file, then import it here as a friend.</p>`}
+      </div>
+
+      <div class="card"><h2>💾 Save & share progress</h2>
+        <p class="muted">Progress lives in this browser only. Export it to back it up, move it to another computer, or send it to your friend.</p>
+        <div class="row">
+          <button class="btn primary" id="export">⬇ Export progress</button>
+          <label class="btn">👥 Import friend's file<input type="file" accept=".json,application/json" id="impFriend" hidden></label>
+          <label class="btn">♻ Restore my progress from file<input type="file" accept=".json,application/json" id="impRestore" hidden></label>
+        </div>
+        <p id="impMsg"></p>
+        ${backups.length ? `<p class="tiny muted">Automatic backups before restores: ${backups.map((b, i) => `<a href="#" data-backup="${i}">${esc(b.profile.name)} @ ${new Date(b.at).toLocaleString()}</a>`).join(" · ")} (click to download)</p>` : ""}
+      </div>
+
+      <div class="card"><h2>⚙ Settings</h2>
+        <form id="settings" class="settings">
+          <label>New cards per day (from vocab sets) <input type="number" min="0" max="100" id="snew" value="${p.settings.newPerDay}"></label>
+          <label>Daily XP goal <input type="number" min="5" max="500" id="sgoal" value="${p.settings.dailyGoal}"></label>
+          <label class="check"><input type="checkbox" id="sglyph" ${p.settings.showGlyphs ? "checked" : ""}> Show sitelen pona glyphs next to words everywhere</label>
+          <button class="btn">Save settings</button>
+        </form>
+      </div>
+
+      <div class="card"><h2>Profiles</h2>
+        <div class="row"><a class="btn" href="#/profiles">Switch / add profile</a>
+        <button class="btn danger" id="del">Delete this profile</button></div>
+        <p class="tiny muted">Deleting can't be undone — export first!</p>
+      </div>
+
+      <p class="tiny muted">Dictionary data & audio: <a href="https://linku.la" target="_blank" rel="noopener">lipu Linku</a> (CC BY-SA 4.0). Glyph font: nasin-nanpa by ETBCOR (MIT). Course order follows <i>Toki Pona: The Language of Good</i> by Sonja Lang; lesson text is original.</p>`);
+
+    document.getElementById("export").addEventListener("click", () => {
+      download(`sona-${p.name.replace(/[^\w-]+/g, "_")}-${Store.dayKey()}.json`, Store.exportProfile(p));
+    });
+    const msg = document.getElementById("impMsg");
+    const readFile = (input, then) =>
+      input.addEventListener("change", () => {
+        const f = input.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            then(Store.parseImport(r.result));
+          } catch (e) {
+            msg.className = "warn";
+            msg.textContent = e.message;
+          }
+          input.value = "";
+        };
+        r.readAsText(f);
+      });
+    readFile(document.getElementById("impFriend"), ({ profile, exported }) => {
+      state = Store.importFriend(state, p.id, profile, exported);
+      persist();
+      render();
+      showToast(`Added ${profile.name} to compare.`);
+    });
+    readFile(document.getElementById("impRestore"), ({ profile }) => {
+      if (profile.id !== p.id && state.profiles[profile.id] == null && !confirmInline(msg, `This file is for “${profile.name}”, not you. Click restore again to add it as a separate profile.`)) return;
+      state = Store.importRestore(store, state, profile);
+      persist();
+      showToast(`Restored ${profile.name}'s progress (old copy backed up).`);
+      go("#/home");
+    });
+    $app.querySelectorAll("[data-backup]").forEach((a) =>
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const b = backups[+a.dataset.backup];
+        download(`sona-backup-${b.profile.name}-${Store.dayKey(b.at)}.json`, Store.exportProfile(b.profile, b.at));
+      })
+    );
+    document.getElementById("settings").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n = parseInt(document.getElementById("snew").value, 10);
+      const g = parseInt(document.getElementById("sgoal").value, 10);
+      if (Number.isFinite(n) && n >= 0) p.settings.newPerDay = Math.min(100, n);
+      if (Number.isFinite(g) && g >= 5) p.settings.dailyGoal = Math.min(500, g);
+      p.settings.showGlyphs = document.getElementById("sglyph").checked;
+      persist();
+      showToast("Settings saved.");
+      render();
+    });
+    const del = document.getElementById("del");
+    del.addEventListener("click", () => {
+      if (!del.dataset.armed) {
+        del.dataset.armed = "1";
+        del.textContent = `Really delete ${p.name}? Click again`;
+        return;
+      }
+      store.backup(p); // one last safety copy
+      delete state.profiles[p.id];
+      state.activeId = null;
+      persist();
+      go("#/profiles");
+    });
+  }
+
+  // Two-step confirmation without browser popups. Returns true on the 2nd call.
+  let pendingConfirm = null;
+  function confirmInline(el, text) {
+    if (pendingConfirm === text) {
+      pendingConfirm = null;
+      return true;
+    }
+    pendingConfirm = text;
+    el.className = "warn";
+    el.textContent = text;
+    return false;
+  }
+
+  function download(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 0);
+  }
+
+  // ---------- router ----------
+
+  function render() {
+    keyHandler = null;
+    window.scrollTo(0, 0);
+    if (loadError) {
+      $app.innerHTML = `<div class="center-card"><h1>⚠ Can't load progress</h1><p>${esc(loadError)}</p>
+        <p class="muted">Nothing has been deleted. Your saved data is still in this browser under the key <code>${Store.KEY}</code>. Ask for help before clearing anything.</p></div>`;
+      return;
+    }
+    const [, route, arg] = (location.hash || "#/home").split("/");
+    const p = P();
+    if (!p || route === "profiles") return screenProfiles();
+    resetNewToday(p);
+    switch (route) {
+      case "lesson": return startLesson(p, arg);
+      case "test": return startTest(p, arg);
+      case "sp": return startGlyphLesson(p, parseInt(arg, 10));
+      case "sptest": return startGlyphTest(p);
+      case "review": return screenReview(p);
+      case "sets": return screenSets(p);
+      case "flash": return screenFlash(p, arg);
+      case "dict": return screenDict(p);
+      case "profile": return screenProfile(p);
+      default: return screenHome(p);
+    }
+  }
+
+  window.addEventListener("hashchange", render);
+  render();
+})();

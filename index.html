@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sona — learn toki pona</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="banner" class="banner" hidden></div>
+  <main id="app"><p style="padding:2rem">Loading…</p></main>
+
+  <!-- Plain scripts (not modules) so the app works when opened as a file:// page.
+       Order matters: data first, then helpers, then the app. -->
+  <script src="data/words.js"></script>
+  <script src="data/course.js"></script>
+  <script src="js/srs.js"></script>
+  <script src="js/answers.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
