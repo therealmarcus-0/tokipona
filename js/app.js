@@ -40,6 +40,7 @@
     try {
       store.save(state);
       hideBanner();
+      if (sync) sync.schedulePush(); // mirror to the cloud a few seconds later
       return true;
     } catch (e) {
       showBanner(e.message);
@@ -229,6 +230,7 @@
         <div class="stats">
           <span title="Streak">🔥 ${Store.displayStreak(p)}</span>
           <span title="XP today / daily goal" class="goal"><span class="ring" style="--p:${goalPct}"></span>${today}/${p.settings.dailyGoal} XP</span>
+          ${sync ? `<a href="#/profile" id="syncChip" class="sync-chip" title="Cloud sync">${chipText()}</a>` : ""}
           <a href="#/profile" class="me" title="Profile">${esc(p.avatar)} ${esc(p.name)}</a>
         </div>
       </header>`;
@@ -250,6 +252,8 @@
         ${list.length ? `<h2>Who's learning?</h2><div class="profile-list">${list
           .map((p) => `<button class="profile-btn" data-id="${esc(p.id)}"><span class="big">${esc(p.avatar)}</span>${esc(p.name)}<small>${esc(p.xp)} XP · 🔥 ${Store.displayStreak(p)}</small></button>`)
           .join("")}</div>` : ""}
+        ${sync && !sync.user() ? `<p><button class="btn" id="cloudSignIn">☁ Already learning on another device? Sign in with Google</button></p>` : ""}
+        ${sync && sync.user() && !sync.linked() ? `<p>Signed in as <b>${esc(sync.user().name)}</b>. <button class="btn primary" id="cloudDownload">☁ Download my cloud progress</button></p><p class="tiny muted">(First time? Create a profile below, then link it on the Profile page.)</p>` : ""}
         <h2>${list.length ? "Add a profile" : "Create your profile"}</h2>
         <form id="newProfile" class="stack">
           <input id="pname" maxlength="30" placeholder="Your name" required autocomplete="off">
@@ -264,6 +268,7 @@
         go("#/home");
       })
     );
+    wireCloudButtons();
     document.getElementById("newProfile").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("pname").value.trim();
@@ -1097,20 +1102,25 @@
   function screenProfile(p) {
     const me = Store.summary(p);
     const friends = Object.values(p.friends);
+    const live = Object.values(liveFriends);
     const backups = store.backups();
     page(p, `<h1>${esc(p.avatar)} ${esc(p.name)}</h1>
       <div class="card">${statBlock(me)}<h3>Last 12 weeks</h3>${heatmap(p)}</div>
 
+      ${syncCard(p)}
+
       <div class="card"><h2>👥 Compare with a friend</h2>
-        ${friends.length
-          ? `<div class="compare"><div><h3>${esc(p.avatar)} You</h3>${statBlock(me)}</div>${friends
+        ${friends.length || live.length
+          ? `<div class="compare"><div><h3>${esc(p.avatar)} You</h3>${statBlock(me)}</div>${live
+              .map((f) => `<div><h3>${esc(f.avatar)} ${esc(f.name)} <span class="tag ok">live</span></h3>${statBlock(f)}</div>`)
+              .join("")}${friends
               .map((f) => `<div><h3>${esc(f.avatar)} ${esc(f.name)}</h3>${statBlock(f)}<p class="tiny muted">from their file exported ${f.exported ? new Date(f.exported).toLocaleString() : "?"}</p></div>`)
               .join("")}</div>`
-          : `<p class="muted">Ask your friend to <b>Export progress</b> and send you the file, then import it here as a friend.</p>`}
+          : `<p class="muted">${sync ? "Add your friend's code in Cloud sync above to see their progress live, or" : "Ask your friend to"} <b>Export progress</b> and send you the file, then import it here as a friend.</p>`}
       </div>
 
       <div class="card"><h2>💾 Save & share progress</h2>
-        <p class="muted">Progress lives in this browser only. Export it to back it up, move it to another computer, or send it to your friend.</p>
+        <p class="muted">${sync && sync.linked() === p ? "This profile is synced to the cloud. Export still makes a handy backup file." : "Progress lives in this browser only."} Export it to back it up, move it to another computer, or send it to your friend.</p>
         <div class="row">
           <button class="btn primary" id="export">⬇ Export progress</button>
           <label class="btn">👥 Import friend's file<input type="file" accept=".json,application/json" id="impFriend" hidden></label>
@@ -1137,6 +1147,7 @@
 
       <p class="tiny muted">Dictionary data & audio: <a href="https://linku.la" target="_blank" rel="noopener">lipu Linku</a> (CC BY-SA 4.0). Glyph font: nasin-nanpa by ETBCOR (MIT). Course order follows <i>Toki Pona: The Language of Good</i> by Sonja Lang; lesson text is original.</p>`);
 
+    wireCloudButtons();
     document.getElementById("export").addEventListener("click", () => {
       download(`sona-${p.name.replace(/[^\w-]+/g, "_")}-${Store.dayKey()}.json`, Store.exportProfile(p));
     });
@@ -1184,6 +1195,7 @@
       if (Number.isFinite(n) && n >= 0) p.settings.newPerDay = Math.min(100, n);
       if (Number.isFinite(g) && g >= 5) p.settings.dailyGoal = Math.min(500, g);
       p.settings.showGlyphs = document.getElementById("sglyph").checked;
+      p.updatedAt = Date.now();
       persist();
       showToast("Settings saved.");
       render();
@@ -1226,6 +1238,148 @@
       URL.revokeObjectURL(a.href);
       a.remove();
     }, 0);
+  }
+
+  // ---------- cloud sync (see js/sync.js) ----------
+
+  let sync = null;
+  let syncStatus = "guest";
+  let syncMsg = "";
+  let liveFriends = {};
+  const route = () => (location.hash || "#/home").split("/")[1] || "home";
+
+  // Re-draw without jumping to the top, and never in the middle of a lesson,
+  // review or while someone is typing.
+  function softRender() {
+    if (!["home", "profile", "profiles"].includes(route())) return updateChip();
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return updateChip();
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  }
+
+  // Cloud sync only works on the real website (http/https), with the Firebase
+  // scripts loaded and a config filled in. Otherwise: guest mode, as before.
+  // (window.SONA_TEST is only ever set by tools/e2e.mjs: it swaps Firebase for
+  //  an in-memory fake cloud so the sync screens can be tested without Google.)
+  const testCloud = window.SONA_TEST && window.Sync;
+  if (!loadError && window.Sync && (testCloud || (location.protocol.startsWith("http") && window.firebase && window.FIREBASE_CONFIG))) {
+    try {
+      const adapter = testCloud
+        ? (window.__fakeCloud ||= Sync.FakeCloud()).device()
+        : Sync.firebaseAdapter(window.firebase, window.FIREBASE_CONFIG);
+      if (testCloud) window.__adapter = adapter;
+      sync = Sync.makeSync(adapter, {
+        getState: () => state,
+        saveLocal: (s) => {
+          state = s;
+          try {
+            store.save(state);
+          } catch (e) {
+            showBanner(e.message);
+          }
+        },
+        onChange: softRender,
+        onStatus: (st, msg) => {
+          syncStatus = st;
+          syncMsg = msg || "";
+          if (st === "signed-out") liveFriends = {};
+          softRender();
+        },
+        onFriends: (f) => {
+          liveFriends = f;
+          if (route() === "profile") softRender();
+        },
+      });
+      syncStatus = sync.status(); // "signed-out" until Google says who's signed in
+      window.addEventListener("online", () => sync.retry());
+      if (testCloud) window.__sync = sync;
+    } catch (e) {
+      console.warn("Cloud sync unavailable:", e);
+      sync = null;
+    }
+  }
+
+  function chipText() {
+    if (!sync) return "";
+    const active = P();
+    if (sync.user() && sync.linked() && active && sync.linked() !== active) return "☁ not this profile";
+    return {
+      "signed-out": "☁ Sign in", "needs-link": "☁ Link profile", syncing: "⏳ Syncing",
+      synced: "☁ Synced", offline: "⚠ Offline", error: "⚠ Sync error", guest: "",
+    }[syncStatus] || "";
+  }
+  function updateChip() {
+    const c = document.getElementById("syncChip");
+    if (c) c.textContent = chipText();
+  }
+
+  function syncCard(p) {
+    if (!sync) {
+      return `<div class="card"><h2>☁ Cloud sync</h2><p class="muted">${location.protocol === "file:"
+        ? "Open the online version (the github.io link) to sync progress between devices."
+        : "Cloud sync isn't available right now (offline, or not set up yet)."}</p></div>`;
+    }
+    const u = sync.user();
+    let body;
+    if (!u) {
+      body = `<p>Sign in to keep this progress on every device and see your friends' progress live.</p>
+        <button class="btn primary" id="cloudSignIn">Sign in with Google</button>
+        <p class="tiny muted">Use a personal Google account — school accounts often block sign-ins.</p>`;
+    } else if (!sync.linked()) {
+      const unlinked = Object.values(state.profiles).filter((x) => !x.cloudUid);
+      body = `<p>Signed in as <b>${esc(u.name)}</b>. Which profile on this device is yours?</p>
+        <div class="row">${unlinked.map((x) => `<button class="btn primary" data-link="${esc(x.id)}">This is me: ${esc(x.avatar)} ${esc(x.name)}</button>`).join("")}
+        <button class="btn" id="cloudDownload">☁ Download my cloud progress instead</button></div>
+        <p class="tiny muted">Linking merges this device's progress with anything already in your cloud copy — nothing is lost.</p>
+        <button class="btn" id="cloudSignOut">Sign out</button>`;
+    } else if (sync.linked() !== p) {
+      body = `<p>Signed in as <b>${esc(u.name)}</b>, which is linked to the profile <b>${esc(sync.linked().name)}</b> — not this one.</p>
+        <div class="row"><a class="btn" href="#/profiles">Switch profile</a><button class="btn" id="cloudSignOut">Sign out</button></div>`;
+    } else {
+      const labels = { syncing: "⏳ Syncing…", synced: "✅ All progress saved to the cloud", offline: "⚠ Offline — will sync when you're back online", error: "⚠ " + esc(syncMsg) };
+      body = `<p>Signed in as <b>${esc(u.name)}</b> · ${labels[syncStatus] || esc(syncStatus)}</p>
+        ${syncStatus === "error" ? `<p class="warn">The cloud copy looks damaged. Your progress on this device is safe.</p><button class="btn danger" id="cloudOverwrite">Replace cloud copy with this device's progress</button>` : ""}
+        <h3>Friends</h3>
+        <p>Your friend code: <code id="myCode">${esc(u.uid)}</code> <button class="btn" id="copyCode">Copy</button></p>
+        <form id="addFriend" class="row"><input id="friendCode" placeholder="Paste a friend's code" autocomplete="off"><button class="btn primary">Add friend</button></form>
+        <p id="friendMsg"></p>
+        <button class="btn" id="cloudSignOut">Sign out</button>`;
+    }
+    return `<div class="card"><h2>☁ Cloud sync</h2>${body}</div>`;
+  }
+
+  // Wires whichever cloud buttons are on screen right now.
+  function wireCloudButtons() {
+    if (!sync) return;
+    const on = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", fn);
+    };
+    const fail = (e) => showToast(e && e.message ? e.message.replace(/^Firebase: /, "") : "Something went wrong.");
+    on("cloudSignIn", () => sync.signIn().catch(fail));
+    on("cloudSignOut", () => sync.signOut().catch(fail));
+    on("cloudDownload", () => sync.link(null).then(() => go("#/home"), fail));
+    on("cloudOverwrite", () => sync.overwriteCloud().then(() => showToast("Cloud copy replaced."), fail));
+    on("copyCode", () => {
+      navigator.clipboard?.writeText(document.getElementById("myCode").textContent).then(() => showToast("Code copied — send it to your friend."), () => {});
+    });
+    $app.querySelectorAll("[data-link]").forEach((b) =>
+      b.addEventListener("click", () => sync.link(b.dataset.link).then(() => { showToast("Linked! Your progress now syncs."); softRender(); }, fail))
+    );
+    const form = document.getElementById("addFriend");
+    if (form)
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sync.addFriend(document.getElementById("friendCode").value).then(
+          () => { showToast("Friend added."); document.getElementById("friendCode").value = ""; },
+          (err) => {
+            const m = document.getElementById("friendMsg");
+            m.className = "warn";
+            m.textContent = err.message;
+          }
+        );
+      });
   }
 
   // ---------- router ----------

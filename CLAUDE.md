@@ -1,8 +1,8 @@
 # sona — toki pona learning app
 stakes: normal
-review-critical: ^js/(storage|srs)\.js$
+review-critical: ^(js/(storage|srs|sync)\.js|firestore\.rules)$
 
-Static web app (no build, no dependencies) for Marcus and Anthony to learn toki pona: Duolingo-style course path + Anki-style spaced repetition. Each person runs it on their own device; progress is in browser localStorage, shared via export/import files.
+Static web app (no build, no dependencies) for Marcus and Anthony to learn toki pona: Duolingo-style course path + Anki-style spaced repetition. Live at https://therealmarcus-0.github.io/tokipona/ (GitHub Pages from `main`). Progress is in browser localStorage; optional **cloud sync** (Firebase Auth + Firestore, free Spark plan) mirrors it across devices and shows friends live. Guest mode / `file://` still work without sync.
 
 ## Layout
 - `index.html` — loads plain `<script>`s in order (must work from `file://`, so **no ES modules, no fetch()**). Data files set globals (`window.WORDS`, `window.COURSE`, `window.VOCAB_SETS`).
@@ -10,13 +10,16 @@ Static web app (no build, no dependencies) for Marcus and Anthony to learn toki 
 - `data/course.js` — hand-written units/lessons/grammar notes/sentences. Follows pu chapter order; text must stay original (the book is © Sonja Lang despite the Commons "public domain" label).
 - `js/srs.js` — SM-2 scheduler (pure functions, returns new card objects). **review-critical**
 - `js/storage.js` — profiles, save/load, streak/XP, export/import with backups. **review-critical** — never overwrite saved data with unvalidated data.
+- `js/sync.js` — cloud sync engine (**review-critical**). Adapter pattern: `firebaseAdapter` (real) / `FakeCloud` (tests). Every push is a transaction: read cloud → `Store.mergeProfiles` → write. Cloud data always goes through `Store.parseCloudProfile` (validation) before merging. Updates local profile objects IN PLACE (open lesson screens hold references).
+- `firestore.rules` — **review-critical**: the only thing protecting user data. Must be pasted into the Firebase console after any change (no CLI deploy).
+- `js/firebase-config.js` — public Firebase web config (not a secret by design). `null` = sync disabled.
 - `js/answers.js` — typed-answer checking. `js/exercises.js` — builds exercise lists. `js/app.js` — hash router + all screens.
 - `audio/`, `fonts/` — downloaded assets (CC BY-SA 4.0 linku audio, MIT nasin-nanpa font).
 
 ## Commands
-- `node --test` — unit tests (srs, answers, storage)
+- `node --test` — unit tests (srs, answers, storage, merge, two-device sync with FakeCloud)
 - `node tools/validate-course.mjs` — run after ANY edit to course.js (checks words exist, each pu word taught once, sentences only use already-taught words)
-- `node tools/e2e.mjs . <empty-out-dir>` — full browser test in headless Chrome, screenshots to out dir
+- `node tools/e2e.mjs . <empty-out-dir>` — full browser test in headless Chrome (guest mode + fake-cloud sync via `window.SONA_TEST`), screenshots to out dir. Real Firebase/Google sign-in can only be tested by Marcus by hand.
 - `node tools/build-data.mjs` — refresh dictionary/audio/font (skips files that exist)
 
 ## Conventions
@@ -24,3 +27,10 @@ Static web app (no build, no dependencies) for Marcus and Anthony to learn toki 
 - Course unlocks: lessons in order within a unit; next unit needs previous unit test ≥80%. sitelen pona unit unlocks after the last unit's test (or "peek early"), required for 100%.
 - `unpa` is intentionally not taught (`COURSE.skipped`), still in the dictionary.
 - Bump `SCHEMA` in storage.js only with a migration in `load()`/`parseImport()`.
+- Merging rule: progress only goes up (cards by more reps, lessons/tests OR + max, xp max, starred union); name/avatar/settings from the copy with the newer `updatedAt` (stamped only when settings change).
+  - `mergeProfiles` must stay **symmetric** (merge(a,b) ≡ merge(b,a) via `Store.stableStringify`) and sync must compare/store JSON with `stableStringify` — otherwise two devices ping-pong writes forever (tested in merge/sync tests).
+  - Known limitation: XP/stats merge with `max`, so XP earned offline on two devices at the same time is undercounted (never corrupted).
+  - Every push is pinned to the uid it started with; an account switch mid-push aborts it.
+
+## Firebase setup (done once by Marcus in the console)
+Project `sona-tokipona`: Authentication → Google enabled, authorized domain `therealmarcus-0.github.io`; Firestore in production mode with `firestore.rules` pasted in; web app config pasted into `js/firebase-config.js`.

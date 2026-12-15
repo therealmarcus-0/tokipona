@@ -97,6 +97,9 @@
     p.stats ??= { answered: 0, correct: 0 };
     p.starred ??= [];
     p.friends ??= {};
+    p.updatedAt ??= p.created || 0; // last time settings/name were changed (for sync)
+    p.cloudUid ??= null; // Google account this profile is linked to (cloud sync)
+    p.friendCodes ??= []; // friends followed live through the cloud
     return p;
   }
 
@@ -252,10 +255,115 @@
       if (!isObj(t) || typeof t.passed !== "boolean" || !isNum(t.best)) bad("tests");
     if (!Array.isArray(p.starred) || !p.starred.every((w) => typeof w === "string")) bad("starred words");
     if (!isObj(p.newToday) || !isNum(p.newToday.count)) bad("new card count");
+    if (!isNum(p.updatedAt)) bad("updatedAt");
+    if (p.cloudUid !== null && typeof p.cloudUid !== "string") bad("account link");
+    if (!Array.isArray(p.friendCodes) || !p.friendCodes.every((c) => typeof c === "string")) bad("friend codes");
     for (const c of Object.values(p.cards)) {
       if (!isObj(c) || typeof c.word !== "string" || !DIRS.includes(c.dir) || !STATES.includes(c.state)) bad("flashcards");
       for (const k of ["step", "ease", "interval", "due", "reps", "lapses"]) if (!isNum(c[k])) bad("flashcards");
     }
+  }
+
+  // ---- cloud sync merging ---------------------------------------------------
+  //
+  // Combines two copies of the SAME profile (e.g. phone + PC) so that progress
+  // only ever goes up: nothing learned on either device is lost. Both inputs must
+  // already have passed validateProfile(). Returns a new object; inputs untouched.
+  // JSON with object keys sorted, so two devices holding the SAME data always
+  // produce the SAME text. (Plain JSON.stringify depends on key order, which made
+  // two devices think they disagreed and keep re-sending to each other forever.)
+  function stableStringify(x) {
+    if (Array.isArray(x)) return "[" + x.map(stableStringify).join(",") + "]";
+    if (x && typeof x === "object") {
+      return "{" + Object.keys(x).sort().filter((k) => x[k] !== undefined)
+        .map((k) => JSON.stringify(k) + ":" + stableStringify(x[k])).join(",") + "}";
+    }
+    return JSON.stringify(x);
+  }
+  // When two versions are "equally new", pick one the same way on every device.
+  const bigger = (x, y) => (stableStringify(y) > stableStringify(x) ? y : x);
+
+  // mergeProfiles is symmetric: merge(a, b) and merge(b, a) give the same data
+  // (except `id`, which link() makes identical on every device anyway).
+  function mergeProfiles(local, remote) {
+    const a = clone(local), b = clone(remote);
+    const out = clone(a);
+    const max = (x, y) => Math.max(x || 0, y || 0);
+
+    // flashcards: the copy that has been reviewed more is the more up-to-date one
+    out.cards = { ...b.cards, ...a.cards };
+    for (const id of Object.keys(b.cards)) {
+      const ca = a.cards[id], cb = b.cards[id];
+      if (!ca) continue;
+      if (cb.reps !== ca.reps) out.cards[id] = cb.reps > ca.reps ? cb : ca;
+      else if (cb.due !== ca.due) out.cards[id] = cb.due > ca.due ? cb : ca;
+      else out.cards[id] = bigger(ca, cb);
+    }
+
+    out.lessons = {};
+    for (const id of new Set([...Object.keys(a.lessons), ...Object.keys(b.lessons)])) {
+      const x = a.lessons[id], y = b.lessons[id];
+      out.lessons[id] = !x ? y : !y ? x : { done: x.done || y.done, best: max(x.best, y.best), times: max(x.times, y.times) };
+    }
+    out.tests = {};
+    for (const id of new Set([...Object.keys(a.tests), ...Object.keys(b.tests)])) {
+      const x = a.tests[id], y = b.tests[id];
+      out.tests[id] = !x ? y : !y ? x : { passed: x.passed || y.passed, best: max(x.best, y.best) };
+    }
+
+    out.xp = max(a.xp, b.xp);
+    out.xpByDay = { ...a.xpByDay };
+    for (const [day, v] of Object.entries(b.xpByDay)) out.xpByDay[day] = max(out.xpByDay[day], v);
+    out.stats = { answered: max(a.stats.answered, b.stats.answered), correct: max(a.stats.correct, b.stats.correct) };
+
+    // streak: trust whichever copy studied most recently ("YYYY-MM-DD" compares as text)
+    const la = a.streak.lastDay || "", lb = b.streak.lastDay || "";
+    const newer = la === lb ? bigger(a.streak, b.streak) : lb > la ? b.streak : a.streak;
+    out.streak = { ...newer, longest: max(a.streak.longest, b.streak.longest) };
+
+    if (a.newToday.day === b.newToday.day) out.newToday = { day: a.newToday.day, count: max(a.newToday.count, b.newToday.count) };
+    else out.newToday = (b.newToday.day || "") > (a.newToday.day || "") ? b.newToday : a.newToday;
+
+    out.starred = [...new Set([...a.starred, ...b.starred])];
+    out.friendCodes = [...new Set([...a.friendCodes, ...b.friendCodes])];
+    out.friends = { ...a.friends };
+    for (const [k, f] of Object.entries(b.friends)) {
+      const g = out.friends[k];
+      if (!g) out.friends[k] = f;
+      else if ((f.exported || 0) !== (g.exported || 0)) out.friends[k] = (f.exported || 0) > (g.exported || 0) ? f : g;
+      else out.friends[k] = bigger(g, f);
+    }
+    out.sitelenPeek = !!(a.sitelenPeek || b.sitelenPeek);
+
+    // personal choices: the most recently edited copy wins
+    const pick = (q) => ({ name: q.name, avatar: q.avatar, settings: q.settings });
+    const pa = pick(a), pb = pick(b);
+    const recent = b.updatedAt !== a.updatedAt ? (b.updatedAt > a.updatedAt ? b : a) : bigger(pa, pb) === pa ? a : b;
+    out.name = recent.name;
+    out.avatar = recent.avatar;
+    out.settings = { ...recent.settings };
+    out.updatedAt = max(a.updatedAt, b.updatedAt);
+    out.created = Math.min(a.created || Infinity, b.created || Infinity);
+    if (!Number.isFinite(out.created)) delete out.created;
+    out.cloudUid = a.cloudUid || b.cloudUid;
+    out.starred.sort();
+    out.friendCodes.sort();
+    return out;
+  }
+
+  // Validate a profile that came from the cloud (stored as a JSON string).
+  // Throws StoreError if it's damaged, so it can never be merged into local data.
+  function parseCloudProfile(json) {
+    let p;
+    try {
+      p = JSON.parse(json);
+    } catch {
+      throw new StoreError("Cloud copy is damaged (not JSON).");
+    }
+    if (!isObj(p) || typeof p.id !== "string" || typeof p.name !== "string") throw new StoreError("Cloud copy is damaged.");
+    fillDefaults(p);
+    validateProfile(p);
+    return p;
   }
 
   // Short summary of a profile, used for the friend comparison card.
@@ -296,6 +404,7 @@
     makeStore, createProfile, fillDefaults, dayKey, daysBetween, weekKey,
     addXP, touchStreak, displayStreak, exportProfile, parseImport,
     importRestore, importFriend, summary, StoreError, SCHEMA, KEY,
+    mergeProfiles, parseCloudProfile, validateProfile, stableStringify,
   };
   if (typeof module !== "undefined") module.exports = Store;
   else root.Store = Store;

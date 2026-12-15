@@ -11,9 +11,14 @@ Double-click `index.html`, or open it in Chrome, Firefox or Edge. It needs no in
 3. Aim for the daily XP goal and keep your 🔥 streak going. You get one free "freeze" each week, which saves your streak if you miss a day.
 
 ## Giving it to Anthony
-Send him the whole `tokipona` folder, either zipped or through `git clone`. He opens `index.html` on his own computer and creates his own profile.
+Send him the link: https://therealmarcus-0.github.io/tokipona/. He creates his own profile there. (The folder also works offline: open `index.html`, but without cloud sync.)
 
-## Comparing progress
+## Cloud sync (on the website)
+On https://therealmarcus-0.github.io/tokipona/ go to **Profile → Cloud sync → Sign in with Google** and pick "This is me". Your progress is then saved to the cloud and merged across every device you sign in on. Nothing is ever lost, even if you studied offline on two devices. On a new device: sign in, then **Download my cloud progress**.
+
+**Friends:** copy your friend code from the Profile page, send it to your friend, and they paste it into **Add friend**. You'll each see the other's stats live.
+
+## Comparing progress without the cloud
 Progress is saved in each person's browser, and nothing is uploaded anywhere. To compare:
 1. Each of you goes to **Profile → Export progress** and sends the other the `.json` file.
 2. Go to **Profile → Import friend's file**. A side-by-side stats card appears.

@@ -11,7 +11,7 @@ const PORT = 9333;
 const profileDir = mkdtempSync(path.join(OUT, "chrome-"));
 const chrome = spawn("/usr/bin/google-chrome", [
   "--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profileDir}`,
-  "--no-first-run", "--autoplay-policy=no-user-gesture-required", "--window-size=1280,900", "about:blank",
+  "--no-first-run", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--window-size=1280,900", "about:blank",
 ], { stdio: "ignore" });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -268,6 +268,65 @@ await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, devi
 await send("Page.reload"); await sleep(900);
 await ev(`location.hash="#/home"`); await sleep(300);
 await shot("17-mobile-home");
+
+// 11. CLOUD SYNC with the in-memory fake cloud (window.SONA_TEST).
+await send("Emulation.clearDeviceMetricsOverride");
+await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.SONA_TEST = true;" });
+await ev(`localStorage.clear()`);
+await send("Page.reload"); await sleep(900);
+await ev(`location.hash="#/profiles"`); await sleep(200);
+ok(await ev(`!!document.getElementById("cloudSignIn")`), "sync: first-run screen offers Google sign-in");
+await ev(`document.getElementById("pname").value="Marcus"; document.querySelector("#newProfile button").click()`); await sleep(300);
+ok(await ev(`document.getElementById("syncChip")?.textContent`) === "☁ Sign in", "sync: header chip says Sign in");
+await ev(`location.hash="#/lesson/u1l1"`); await sleep(250);
+await playThrough("sync-u1l1");
+await ev(`location.hash="#/profile"`); await sleep(250);
+await ev(`document.getElementById("cloudSignIn").click()`); await sleep(200);
+ok(await ev(`!!document.querySelector("[data-link]")`), "sync: after sign-in, asks which profile is yours");
+await shot("18-sync-link");
+await ev(`document.querySelector("[data-link]").click()`); await sleep(300);
+ok(await ev(`document.getElementById("syncChip").textContent`) === "☁ Synced", "sync: linked → chip says Synced");
+ok(await ev(`(__fakeCloud.users.uidMarcus1234||"").includes("jan:rec")`), "sync: lesson progress uploaded to cloud");
+await shot("19-sync-linked");
+
+// a second device (phone) in the same page, with its own separate state
+await ev(`(async () => {
+  window.devB = { state: { schema: 1, activeId: null, profiles: {} } };
+  const ad = __fakeCloud.device();
+  devB.sync = Sync.makeSync(ad, { getState: () => devB.state, saveLocal: (s) => (devB.state = s), onChange(){}, onStatus(){}, onFriends(){} }, { debounceMs: 1 });
+  await ad.signIn();
+  await devB.sync.link(null);
+})()`);
+ok(await ev(`!!devB.state.profiles[devB.state.activeId].lessons.u1l1?.done`), "sync: phone downloaded the lesson done on the PC");
+
+// start a lesson on the PC; the phone finishes a different lesson meanwhile
+await ev(`location.hash="#/lesson/u1l2"`); await sleep(250);
+await ev(`(async () => { const p = devB.state.profiles[devB.state.activeId]; p.lessons.u1l3 = { done: true, best: 77, times: 1 }; await devB.sync.pushNow(); })()`);
+await sleep(100);
+ok(await ev(`!!document.querySelector(".player")`), "sync: remote change didn't interrupt the open lesson");
+await playThrough("sync-u1l2");
+await sleep(3500); // debounce, then push
+const synced = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
+const sp = synced.profiles[synced.activeId];
+ok(sp.lessons.u1l2?.done && sp.lessons.u1l3?.done, "sync: PC kept its own lesson AND got the phone's lesson");
+ok(await ev(`(__fakeCloud.users.uidMarcus1234||"").includes('"u1l2"')`), "sync: PC's lesson reached the cloud");
+
+// a friend (Anthony) on another device
+await ev(`(async () => {
+  const st = { schema: 1, activeId: null, profiles: {} };
+  const a = Store.createProfile("Anthony", "🐻"); a.xp = 42; st.profiles[a.id] = a; st.activeId = a.id;
+  const ad = __fakeCloud.device();
+  window.devA = Sync.makeSync(ad, { getState: () => st, saveLocal(){}, onChange(){}, onStatus(){}, onFriends(){} }, { debounceMs: 1 });
+  await ad.signIn("uidAnthony999", "Anthony");
+  await devA.link(a.id);
+})()`);
+await ev(`location.hash="#/profile"`); await sleep(250);
+await ev(`document.getElementById("friendCode").value="uidAnthony999"; document.querySelector("#addFriend button").click()`);
+await sleep(300);
+ok(await ev(`document.querySelector(".compare")?.textContent.includes("Anthony") && document.querySelector(".compare").textContent.includes("42")`), "sync: friend's live stats card appears");
+await ev(`document.getElementById("friendCode").value="<b>x"; document.querySelector("#addFriend button").click()`); await sleep(150);
+ok(await ev(`document.getElementById("friendMsg").textContent.includes("friend code")`), "sync: bad friend code rejected with message");
+await shot("20-sync-friends");
 
 ok(errors.length === 0, "no console errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 console.log(results.join("\n"));

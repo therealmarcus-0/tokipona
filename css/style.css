@@ -284,3 +284,7 @@ input:focus, select:focus { outline: none; border-color: var(--blue); }
   position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 10;
   background: var(--ink); color: var(--bg); padding: 0.7rem 1.2rem; border-radius: 12px; font-weight: 600;
 }
+
+/* cloud sync chip in the header */
+.sync-chip { text-decoration: none; color: var(--muted); font-size: 0.85rem; border: 2px solid var(--line); border-radius: 99px; padding: 0.1em 0.7em; }
+.sync-chip:empty { display: none; }

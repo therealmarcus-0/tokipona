@@ -1,0 +1,47 @@
+// Firestore security rules for sona. Paste this into
+// Firebase console → Firestore Database → Rules → Publish.
+// (review-critical: these rules are the ONLY thing protecting your data,
+//  because the web config in js/firebase-config.js is public by design.)
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // a sensible stat: a number between 0 and 10 million
+    function okNum(x) {
+      return x is number && x >= 0 && x <= 10000000;
+    }
+
+    // Your full progress. Only you (signed in) can read or write it.
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'savedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.savedAt == request.time;
+    }
+
+    // Your public stats card. A signed-in user can read ONE card if they know
+    // its code (that's how friends see it) — but can't list everyone's cards.
+    // Only you can write yours, and only these fields.
+    match /summaries/{uid} {
+      allow get: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'avatar', 'xp', 'streak', 'longest',
+             'wordsLearned', 'wordsMature', 'lessonsDone', 'testsPassed', 'accuracy', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 8
+        && okNum(request.resource.data.xp) && okNum(request.resource.data.streak)
+        && okNum(request.resource.data.longest) && okNum(request.resource.data.wordsLearned)
+        && okNum(request.resource.data.wordsMature) && okNum(request.resource.data.lessonsDone)
+        && okNum(request.resource.data.testsPassed) && okNum(request.resource.data.accuracy)
+        && request.resource.data.updatedAt is number;
+    }
+
+    // Everything else: no access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
