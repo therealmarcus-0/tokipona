@@ -99,7 +99,8 @@
     p.friends ??= {};
     p.updatedAt ??= p.created || 0; // last time settings/name were changed (for sync)
     p.cloudUid ??= null; // Google account this profile is linked to (cloud sync)
-    p.friendCodes ??= []; // friends followed live through the cloud
+    p.friendCodes ??= []; // friends followed live through the cloud (their account ids)
+    p.friendCode ??= null; // MY short 6-digit code others type to add me
     return p;
   }
 
@@ -258,6 +259,7 @@
     if (!isNum(p.updatedAt)) bad("updatedAt");
     if (p.cloudUid !== null && typeof p.cloudUid !== "string") bad("account link");
     if (!Array.isArray(p.friendCodes) || !p.friendCodes.every((c) => typeof c === "string")) bad("friend codes");
+    if (p.friendCode !== null && !/^[0-9]{6}$/.test(p.friendCode)) bad("friend code");
     for (const c of Object.values(p.cards)) {
       if (!isObj(c) || typeof c.word !== "string" || !DIRS.includes(c.dir) || !STATES.includes(c.state)) bad("flashcards");
       for (const k of ["step", "ease", "interval", "due", "reps", "lapses"]) if (!isNum(c[k])) bad("flashcards");
@@ -346,6 +348,9 @@
     out.created = Math.min(a.created || Infinity, b.created || Infinity);
     if (!Number.isFinite(out.created)) delete out.created;
     out.cloudUid = a.cloudUid || b.cloudUid;
+    // if two devices each claimed a code at the same moment, both work — keep the smaller
+    const codes = [a.friendCode, b.friendCode].filter(Boolean).sort();
+    out.friendCode = codes[0] || null;
     out.starred.sort();
     out.friendCodes.sort();
     return out;

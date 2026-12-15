@@ -307,6 +307,28 @@ for (let i = 0; i < 60; i++) {
 const played = await ev(`__played.length`);
 ok(sawSentence && played > 3, `sounds: words were played during the lesson (${played} clips)`);
 
+// 10c. Theme: light by default, toggles to dark, survives a reload.
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+await ev(`localStorage.removeItem("sona.theme")`);
+await ev(`location.hash="#/home"`); await send("Page.reload"); await sleep(700);
+ok(await ev(`document.documentElement.dataset.theme`) === "light", "theme: light by default");
+const bgLight = await ev(`getComputedStyle(document.body).backgroundColor`);
+await ev(`document.querySelector("[data-theme-toggle]").click()`); await sleep(100);
+const bgDark = await ev(`getComputedStyle(document.body).backgroundColor`);
+await send("Page.reload"); await sleep(700);
+ok(bgLight !== bgDark && (await ev(`document.documentElement.dataset.theme`)) === "dark", "theme: toggle to dark, kept after reload");
+await shot("23-dark-home");
+await ev(`document.querySelector("[data-theme-toggle]").click()`); await sleep(100);
+
+// 10d. No screen scrolls sideways on a phone.
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+for (const r of ["#/home", "#/review", "#/sets", "#/dict", "#/profile", "#/flash/colours", "#/lesson/u1l1"]) {
+  await ev(`location.hash="${r}"`); await sleep(400);
+  const w = await ev(`document.documentElement.scrollWidth`);
+  ok(w <= 391, `phone: ${r} has no sideways scroll (width ${w})`);
+}
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+
 // 11. CLOUD SYNC with the in-memory fake cloud (window.SONA_TEST).
 await send("Emulation.clearDeviceMetricsOverride");
 await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.SONA_TEST = true;" });
@@ -362,8 +384,17 @@ await ev(`location.hash="#/profile"`); await sleep(250);
 await ev(`document.getElementById("friendCode").value="uidAnthony999"; document.querySelector("#addFriend button").click()`);
 await sleep(300);
 ok(await ev(`document.querySelector(".compare")?.textContent.includes("Anthony") && document.querySelector(".compare").textContent.includes("42")`), "sync: friend's live stats card appears");
+await sleep(300);
+ok(/^[0-9]{6}$/.test(await ev(`document.getElementById("myCode")?.dataset.code`)), "sync: my friend code is 6 digits");
+const anthonyCode = await ev(`Object.keys(__fakeCloud.codes).find((c) => __fakeCloud.codes[c] === "uidAnthony999")`);
+ok(/^[0-9]{6}$/.test(anthonyCode || ""), "sync: friend got a 6-digit code too");
+await ev(`(() => { const st = JSON.parse(localStorage.getItem("sona.v1")); })()`);
+await ev(`location.hash="#/profile"`); await sleep(300);
+await ev(`document.getElementById("friendCode").value="${anthonyCode.slice(0, 3)} ${anthonyCode.slice(3)}"; document.querySelector("#addFriend button").click()`);
+await sleep(300);
+ok(!(await ev(`document.getElementById("friendMsg")?.textContent || ""`)).length, "sync: adding a friend by 6-digit code works (no error)");
 await ev(`document.getElementById("friendCode").value="<b>x"; document.querySelector("#addFriend button").click()`); await sleep(150);
-ok(await ev(`document.getElementById("friendMsg").textContent.includes("friend code")`), "sync: bad friend code rejected with message");
+ok(await ev(`/6 digits|friend code/i.test(document.getElementById("friendMsg").textContent)`), "sync: bad friend code rejected with message");
 await shot("20-sync-friends");
 
 ok(errors.length === 0, "no console errors" + (errors.length ? ": " + errors.join(" | ") : ""));

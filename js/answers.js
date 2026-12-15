@@ -17,9 +17,22 @@
       .trim();
   }
 
-  // English: also drop filler words so "to eat" == "eat" and "the sun" == "sun".
+  // Removes (round) and [square] bracketed notes, including nested ones.
+  function stripBrackets(s) {
+    let out = String(s ?? ""), prev;
+    do {
+      prev = out;
+      out = out.replace(/\([^()]*\)/g, " ").replace(/\[[^\[\]]*\]/g, " ");
+    } while (out !== prev);
+    return out;
+  }
+
+  // English: drop bracketed notes and filler words so "to eat" == "eat" and
+  // "the sun" == "sun" — but if ONLY filler is left ("to" for tawa), keep it.
   function normEnglish(s) {
-    return clean(s).split(" ").filter((w) => w && !FILLER.has(w)).join(" ");
+    const c = clean(stripBrackets(s));
+    const kept = c.split(" ").filter((w) => w && !FILLER.has(w)).join(" ");
+    return kept || c;
   }
 
   // Turns a linku definition like
@@ -28,14 +41,7 @@
   // into a list of accepted meanings: ["communicate","say","think",…].
   // Bracketed/parenthesised notes are explanations, not answers, so they're removed.
   function meaningsFromDef(def) {
-    let s = String(def ?? "");
-    // remove nested brackets/parentheses (loop handles "[… (…) …]")
-    let prev;
-    do {
-      prev = s;
-      s = s.replace(/\([^()]*\)/g, " ").replace(/\[[^\[\]]*\]/g, " ");
-    } while (s !== prev);
-    return s
+    return stripBrackets(def)
       .split(/[,;/]/)
       .map((m) => normEnglish(m))
       .filter((m) => m.length > 0);
@@ -104,7 +110,40 @@
   //      ("a good thing" ✓ for pona) — unless the answer adds a "not"
   //   3. small typos ("lanugage" ✓)
   // Returns { correct, typo, expected } — `typo` = "right, but not exact".
-  function checkEnglish(input, meanings) {
+  function checkEnglish(input, meanings, shown) {
+    // 0. Typing exactly what the app showed (the whole short meaning, or one
+    //    part of it) is ALWAYS right — case, punctuation and brackets ignored.
+    if (shown) {
+      const all = [shown, ...String(shown).split(/[,;]/)];
+      for (const keep of [false, true]) {
+        // try with brackets removed, then with them kept (for "(marks the object)")
+        const f = (x) => clean(keep ? x : stripBrackets(x));
+        const typed = f(input);
+        if (typed && all.map(f).includes(typed)) return { correct: true, typo: false, expected: typed };
+      }
+    }
+    // A list typed with commas ("I, me, we") is right only if EVERY part is right,
+    // so "good, bad" isn't accepted just because it contains "good".
+    const listed = String(input ?? "").split(/[,;/]/).map((x) => x.trim()).filter(Boolean);
+    const allRight = (parts) => {
+      const results = parts.map((x) => checkOne(x, meanings));
+      return results.every((r) => r.correct) ? { correct: true, typo: results.some((r) => r.typo), expected: results[0].expected } : null;
+    };
+    if (listed.length > 1) return allRight(listed) || { correct: false, typo: false };
+    // "or" is trickier: "indoor space or shelter" is ONE dictionary meaning, so
+    // check the whole answer first, and only then try "me or we" as a list.
+    const whole = checkOne(input, meanings);
+    if (whole.correct) return whole;
+    const pieces = String(input ?? "").split(/\bor\b/).map((x) => x.trim()).filter(Boolean);
+    if (pieces.length > 1) {
+      const results = pieces.map((x) => checkOne(x, meanings));
+      if (results.every((r) => r.correct)) return { correct: true, typo: results.some((r) => r.typo), expected: results[0].expected };
+      return { correct: false, typo: false };
+    }
+    return whole;
+  }
+
+  function checkOne(input, meanings) {
     const got = normEnglish(input);
     if (!got) return { correct: false, typo: false };
     const gotStem = stemPhrase(got);

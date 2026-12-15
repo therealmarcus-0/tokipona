@@ -93,3 +93,44 @@ test("toki pona typo allowed, unless the typo is another real word", () => {
   assert.equal(A.checkTokiPona("sawalu", "soweli", real).correct, false); // too different
   assert.equal(A.checkTokiPona("sowel", "soweli", real).correct, true);
 });
+
+test("REGRESSION: typing exactly what the app shows is never marked wrong (all 120 words)", () => {
+  global.Answers = A;
+  require("../data/course.js");
+  const E = require("../js/exercises.js");
+  const real = new Set(Object.keys(WORDS));
+  const course = E.allCourseWords();
+  const same = (w) => [w, ...course.filter((o) => o !== w && E.gloss(o) === E.gloss(w))];
+  const fails = [];
+  for (const w of course) {
+    const g = E.gloss(w);
+    const m = A.acceptedMeanings(WORDS[w], g);
+    const parts = g.split(",").map((x) => x.trim());
+    const tries = [g, ...parts, parts[0] + " ", parts[0].replace(/^./, (c) => c.toUpperCase()), parts[0] + "."];
+    for (const t of tries) if (!A.checkEnglish(t, m, g).correct) fails.push(`EN ${w}: "${t}"`);
+    for (const t of [w, w + " ", w[0].toUpperCase() + w.slice(1)]) if (!A.checkTokiPona(t, same(w), real).correct) fails.push(`TP ${w}: "${t}"`);
+    for (const o of same(w)) if (!A.checkTokiPona(o, same(w), real).correct) fails.push(`TP same-meaning ${w}: "${o}"`);
+  }
+  assert.deepEqual(fails, []);
+});
+
+test("the specific answers Marcus hit", () => {
+  const chk = (w, t) => A.checkEnglish(t, A.acceptedMeanings(WORDS[w], GLOSSES[w]), GLOSSES[w]).correct;
+  assert.ok(chk("tawa", "to"));
+  assert.ok(chk("mi", "I, me, we"));
+  assert.ok(chk("ala", "no, not, zero"));
+  assert.ok(chk("ala", "not"));
+  assert.ok(chk("a", "oh! (emotion)"));
+  assert.ok(chk("mi", "me or we"));
+  assert.ok(!chk("pona", "good, bad"), "a list with a wrong part is wrong");
+  assert.ok(chk("tomo", "indoor space or shelter"), "a meaning that contains 'or' is not split");
+});
+
+test("every dictionary meaning typed exactly is accepted (all course words)", () => {
+  const fails = [];
+  for (const w of Object.keys(GLOSSES)) {
+    const m = A.acceptedMeanings(WORDS[w], GLOSSES[w]);
+    for (const raw of A.meaningsFromDef(WORDS[w].def)) if (!A.checkEnglish(raw, m, GLOSSES[w]).correct) fails.push(w + ": " + raw);
+  }
+  assert.deepEqual(fails, []);
+});

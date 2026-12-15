@@ -23,10 +23,23 @@
   --gold: #f2b705;
   --radius: 16px;
   --shadow: 0 2px 0 var(--line);
-  color-scheme: light dark;
+  color-scheme: light;
+}
+/* Themes: html[data-theme] is "light" (default), "dark", or "auto" (follow the
+   phone/computer setting). It's set before the page draws by a script in index.html. */
+html[data-theme="dark"] {
+  --bg: #15181c;
+  --card: #1f2328;
+  --ink: #eceef0;
+  --muted: #9aa1a9;
+  --line: #333940;
+  --green-soft: #22351b;
+  --red-soft: #3c1f21;
+  --amber-soft: #3a3014;
+  color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  html[data-theme="auto"] {
     --bg: #15181c;
     --card: #1f2328;
     --ink: #eceef0;
@@ -35,6 +48,7 @@
     --green-soft: #22351b;
     --red-soft: #3c1f21;
     --amber-soft: #3a3014;
+    color-scheme: dark;
   }
 }
 
@@ -349,4 +363,84 @@ input:focus, select:focus { outline: none; border-color: var(--blue); }
   .match { gap: 0.5rem; }
   .match .opt { padding: 0.7rem 0.4rem; font-size: 0.95rem; }
   .center-card { margin: 1rem auto; padding: 1.2rem; }
+}
+
+/* ======================================================================
+   Polish pass (Dec 15): home layout, header, dictionary rows, friend code
+   ====================================================================== */
+
+/* home: Today + Progress on the left, path on the right (desktop);
+   Today → path → Progress stacked (phones) */
+.home-grid {
+  display: grid; gap: 1.2rem; align-items: start;
+  grid-template-columns: 320px 1fr;
+  grid-template-areas: "today path" "progress path";
+}
+.home-grid > .today { grid-area: today; margin: 0; }
+.home-grid > .progress-card { grid-area: progress; margin: 0; }
+.home-grid > .path { grid-area: path; }
+.today-row { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; padding: 0.5rem 0; }
+.today-row + .today-row { border-top: 2px solid var(--line); }
+.today-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.today-value { font-size: 1.1rem; }
+.today .btn { min-width: 92px; }
+.progress-card h2 { font-size: 1.1rem; }
+@media (max-width: 800px) {
+  .home-grid { grid-template-columns: 1fr; grid-template-areas: "today" "path" "progress"; }
+}
+
+/* path: the wave gets smaller on narrow screens so labels never run off the edge */
+.nodes { overflow: hidden; }
+@media (max-width: 640px) {
+  .node { transform: translateX(calc(sin(var(--i) * 1.1rad) * 40px)); gap: 0.6rem; }
+  .node .dot { width: 54px; height: 50px; font-size: 1.25rem; }
+  .node .lbl { width: 120px; font-size: 0.9rem; }
+  .unit { padding: 0.9rem; }
+  .unit-head h3 { font-size: 1.05rem; }
+  .unit-prog { min-width: 70px; }
+}
+
+/* header */
+.top nav a.active { background: var(--green-soft); color: var(--green-dark); }
+html[data-theme="dark"] .top nav a.active { color: #9fdc85; }
+.nav-icon { display: none; }
+.stat { white-space: nowrap; }
+.goal { display: inline-flex; flex-direction: column; align-items: stretch; gap: 2px; line-height: 1.1; }
+.goal-bar { display: block; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.goal-bar > span { display: block; height: 100%; background: var(--gold); }
+@media (max-width: 640px) {
+  .nav-icon { display: block; font-size: 1.15rem; line-height: 1.2; }
+  .top nav a { padding: 0.45rem 0.2rem 0.55rem; font-size: 0.75rem; }
+  .top nav a.active { background: transparent; }
+  .top .icon-btn { font-size: 1rem; padding: 0.15em; }
+  .sync-chip { font-size: 0.75rem; padding: 0.05em 0.5em; }
+}
+
+/* dictionary rows: glyph | word + short meaning | buttons; full definition when opened */
+.drow summary { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 0.7rem; align-items: center; }
+.dword { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; min-width: 0; }
+.dword .tp { min-width: 0; }
+.dgloss { flex-basis: 100%; color: var(--muted); font-size: 0.92rem; }
+.dbtns { display: flex; gap: 0.1rem; }
+.dmore { padding: 0 1rem 0.8rem; }
+
+/* friend code */
+.friend-code {
+  font: 700 1.5rem/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.08em;
+  background: var(--green-soft); color: var(--ink); padding: 0.3em 0.5em; border-radius: 10px;
+}
+.code-line { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+#friendCode { font-size: 1.1rem; letter-spacing: 0.1em; width: 11rem; }
+
+/* general tidy-ups */
+h1 { font-size: 1.8rem; }
+.card h2 { font-size: 1.2rem; }
+button, a { -webkit-tap-highlight-color: transparent; }
+body { overflow-x: clip; } /* no sideways scrolling (clip keeps the sticky header working) */
+@media (max-width: 640px) {
+  h1 { font-size: 1.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  .statgrid { grid-template-columns: repeat(2, 1fr); }
+  .set-grid { grid-template-columns: 1fr; }
+  .settings label { flex-wrap: wrap; }
 }

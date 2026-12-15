@@ -153,6 +153,11 @@
   const REAL_WORDS = new Set(Object.keys(window.WORDS));
   // All answers we accept for a word in English (short gloss + dictionary + ku survey).
   const meaningsOf = (w) => Answers.acceptedMeanings(W(w), gloss(w));
+  // Words that show the SAME short meaning (ale / ali both = "all, everything"):
+  // when asked "type the word for X", any of them is right.
+  const sameMeaning = (w) => [w, ...Exercises.allCourseWords().filter((o) => o !== w && gloss(o) === gloss(w))];
+  const checkEn = (typed, w) => Answers.checkEnglish(typed, meaningsOf(w), gloss(w));
+  const checkTp = (typed, w) => Answers.checkTokiPona(typed, sameMeaning(w), REAL_WORDS);
 
   function bar(pct, cls = "") {
     const p = Math.max(0, Math.min(100, Math.round(pct)));
@@ -294,19 +299,44 @@
       <header class="top">
         <a href="#/home" class="brand">sona <span class="sp">${W("sona")?.glyph || ""}</span></a>
         <nav>
-          <a href="#/home">Learn</a>
-          <a href="#/review">Review${due ? ` <span class="pill">${due}</span>` : ""}</a>
-          <a href="#/sets">Vocab sets</a>
-          <a href="#/dict">Dictionary</a>
+          ${[["home", "Learn", "🏠"], ["review", "Review", "🧠"], ["sets", "Sets", "🗂"], ["dict", "Words", "📖"]]
+            .map(([r, label, icon]) => `<a href="#/${r}" class="${route() === r ? "active" : ""}"><span class="nav-icon">${icon}</span>${label}${r === "review" && due ? ` <span class="pill">${due}</span>` : ""}</a>`)
+            .join("")}
         </nav>
         <div class="stats">
-          <span title="Streak">🔥 ${Store.displayStreak(p)}</span>
-          <span title="XP today / daily goal" class="goal"><span class="ring" style="--p:${goalPct}"></span>${today}/${p.settings.dailyGoal} XP</span>
+          <span title="Streak" class="stat">🔥 ${Store.displayStreak(p)}</span>
+          <span title="XP today / daily goal" class="stat goal">⚡ ${today}/${p.settings.dailyGoal}<span class="goal-bar"><span style="width:${goalPct}%"></span></span></span>
           ${sync ? `<a href="#/profile" id="syncChip" class="sync-chip" title="Cloud sync">${chipText()}</a>` : ""}
+          ${themeBtn()}
           ${muteBtn()}
           <a href="#/profile" class="me" title="Profile">${esc(p.avatar)} <span class="me-name">${esc(p.name)}</span></a>
         </div>
       </header>`;
+  }
+
+  // ---------- colour theme (saved per device, not per profile) ----------
+  const THEMES = { light: "Light", dark: "Dark", auto: "Auto (follow my device)" };
+  const getTheme = () => document.documentElement.dataset.theme || "light";
+  function setTheme(t) {
+    if (!THEMES[t]) t = "light";
+    document.documentElement.dataset.theme = t;
+    try {
+      localStorage.setItem("sona.theme", t);
+    } catch {
+      /* private mode: theme just won't be remembered */
+    }
+  }
+  const isDarkNow = () => getTheme() === "dark" || (getTheme() === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  function themeBtn() {
+    return `<button class="icon-btn" data-theme-toggle title="Light / dark">${isDarkNow() ? "☀️" : "🌙"}</button>`;
+  }
+  function wireTheme(root = $app) {
+    root.querySelectorAll("[data-theme-toggle]").forEach((b) =>
+      b.addEventListener("click", () => {
+        setTheme(isDarkNow() ? "light" : "dark");
+        b.textContent = isDarkNow() ? "☀️" : "🌙";
+      })
+    );
   }
 
   // 🔊 / 🔇 button: turns all sounds on/off for this profile.
@@ -331,6 +361,7 @@
     $app.innerHTML = header(p) + `<div class="page">${body}</div>`;
     wireAudio();
     wireMute();
+    wireTheme();
   }
 
   // ---------- screens ----------
@@ -432,31 +463,28 @@
     page(
       p,
       `<div class="home-grid">
-        <aside class="side">
-          <div class="card ${due ? "hot" : ""}">
-            <h2>🧠 Reviews</h2>
-            ${due || fresh
-              ? `<p><b>${due}</b> due now${fresh ? ` · <b>${fresh}</b> new` : ""}</p><a class="btn primary wide" href="#/review">Review now</a>`
-              : `<p class="muted">Nothing due. Your next review: ${nextDueText(p)}</p>`}
-            <p class="tiny muted">Reviews are what make words stick. Do them first, every day.</p>
+        <div class="card today ${due ? "hot" : ""}">
+          <div class="today-row">
+            <div><div class="today-label">🧠 Reviews</div>
+              <div class="today-value">${due ? `<b>${due}</b> due${fresh ? ` · ${fresh} new` : ""}` : fresh ? `<b>${fresh}</b> new cards` : `<span class="muted">All done · next ${nextDueText(p)}</span>`}</div></div>
+            ${due || fresh ? `<a class="btn ${due ? "primary" : ""}" href="#/review">Review</a>` : ""}
           </div>
-          <div class="card">
-            <h2>▶ Continue</h2>
-            ${next
-              ? `${nudge ? `<p class="warn">You have ${due} reviews waiting — clear some before adding new words.</p>` : ""}
-                 <a class="btn ${nudge ? "" : "primary"} wide" href="${next.hash}">${esc(next.label)}</a>`
-              : `<p>🎉 Course complete! Keep reviewing to keep words fresh.</p>`}
+          <div class="today-row">
+            <div><div class="today-label">▶ Next lesson</div>
+              <div class="today-value">${next ? esc(next.label) : "🎉 Course complete!"}</div></div>
+            ${next ? `<a class="btn ${due ? "" : "primary"}" href="${next.hash}">Start</a>` : ""}
           </div>
-          <div class="card">
-            <h2>📈 Progress</h2>
-            <p>Course: ${prog.done}/${prog.total} steps</p>${bar(prog.pct)}
-            <p>Words: ${ds.learning + ds.young + ds.mature}/${totalWords} learned</p>
-            <div class="stackbar" title="learning / young / mature">
-              <div class="l" style="flex:${ds.learning}"></div><div class="y" style="flex:${ds.young}"></div><div class="m" style="flex:${ds.mature}"></div><div class="r" style="flex:${Math.max(0, totalWords - ds.learning - ds.young - ds.mature)}"></div>
-            </div>
-            <p class="tiny"><span class="key l"></span>learning ${ds.learning} <span class="key y"></span>young ${ds.young} <span class="key m"></span>mature ${ds.mature}</p>
+          ${nudge ? `<p class="warn tiny">${due} reviews waiting — clear some before adding new words.</p>` : `<p class="tiny muted">Do reviews first every day — that's what makes words stick.</p>`}
+        </div>
+        <div class="card progress-card">
+          <h2>Progress</h2>
+          <p>Course: ${prog.done}/${prog.total} steps</p>${bar(prog.pct)}
+          <p>Words: ${ds.learning + ds.young + ds.mature}/${totalWords} learned</p>
+          <div class="stackbar" title="learning / young / mature">
+            <div class="l" style="flex:${ds.learning}"></div><div class="y" style="flex:${ds.young}"></div><div class="m" style="flex:${ds.mature}"></div><div class="r" style="flex:${Math.max(0, totalWords - ds.learning - ds.young - ds.mature)}"></div>
           </div>
-        </aside>
+          <p class="tiny"><span class="key l"></span>learning ${ds.learning} <span class="key y"></span>young ${ds.young} <span class="key m"></span>mature ${ds.mature}</p>
+        </div>
         <div class="path">${path}</div>
       </div>`
     );
@@ -706,7 +734,7 @@
         if (box.dataset.done || !input.value.trim()) return;
         box.dataset.done = "1";
         input.disabled = true;
-        const r = toEn ? Answers.checkEnglish(input.value, meaningsOf(ex.word)) : Answers.checkTokiPona(input.value, ex.word, REAL_WORDS);
+        const r = toEn ? checkEn(input.value, ex.word) : checkTp(input.value, ex.word);
         // Right but not one of the short meanings / a typo → show what we matched.
         const note = r.correct && r.typo ? "(close enough — watch the spelling)" : "";
         result(r.correct, ex, note);
@@ -983,9 +1011,7 @@
         const val = input.value;
         let r = { correct: false, typo: false };
         if (val.trim()) {
-          r = card.dir === "rec"
-            ? Answers.checkEnglish(val, meaningsOf(card.word))
-            : Answers.checkTokiPona(val, card.word, REAL_WORDS);
+          r = card.dir === "rec" ? checkEn(val, card.word) : checkTp(val, card.word);
           // particles have no typeable meaning — any attempt is self-graded
           if (card.dir === "rec" && !meaningsOf(card.word).length) r = { correct: true, typo: false, self: true };
         }
@@ -1193,13 +1219,12 @@
             .map((w) => {
               const known = p.cards[w.word + ":rec"] && p.cards[w.word + ":rec"].state !== "new";
               return `<details class="drow"><summary>
-                <span class="sp gl">${w.glyph || ""}</span><b class="tp">${esc(w.word)}</b>
-                <span class="def">${esc(w.def)}</span>
-                <span class="tags">${known ? `<span class="tag ok">learned</span>` : ""}<span class="tag">${esc(w.book)}</span></span>
-                ${audioBtn(w.word)}<button class="icon-btn star" data-star="${esc(w.word)}" title="Star">${p.starred.includes(w.word) ? "⭐" : "☆"}</button>
+                <span class="sp gl">${w.glyph || ""}</span>
+                <span class="dword"><b class="tp">${esc(w.word)}</b>${known ? ` <span class="tag ok">learned</span>` : ""}<span class="dgloss">${esc(gloss(w.word))}</span></span>
+                <span class="dbtns">${audioBtn(w.word)}<button class="icon-btn star" data-star="${esc(w.word)}" title="Star">${p.starred.includes(w.word) ? "⭐" : "☆"}</button></span>
               </summary>
-              <div class="dmore">${w.pu ? `<p><b>pu definition:</b> ${esc(w.pu)}</p>` : ""}${w.emoji ? `<p>Emoji: ${w.emoji}</p>` : ""}
-              <p class="tiny muted">Usage: ${esc(w.category)}${w.audioAuthor ? ` · audio: ${esc(w.audioAuthor)}` : ""} · <a href="https://nimi.li/${encodeURIComponent(w.word)}" target="_blank" rel="noopener">nimi.li</a></p></div>
+              <div class="dmore"><p><b>Dictionary:</b> ${esc(w.def)}</p>${w.pu ? `<p><b>pu definition:</b> ${esc(w.pu)}</p>` : ""}${w.emoji ? `<p>Emoji: ${w.emoji}</p>` : ""}
+              <p class="tiny muted">Book: ${esc(w.book)} · usage: ${esc(w.category)}${w.audioAuthor ? ` · audio: ${esc(w.audioAuthor)}` : ""} · <a href="https://nimi.li/${encodeURIComponent(w.word)}" target="_blank" rel="noopener">nimi.li</a></p></div>
               </details>`;
             })
             .join("")
@@ -1287,6 +1312,7 @@
           <label>Daily XP goal <input type="number" min="5" max="500" id="sgoal" value="${p.settings.dailyGoal}"></label>
           <label class="check"><input type="checkbox" id="sglyph" ${p.settings.showGlyphs ? "checked" : ""}> Show sitelen pona glyphs next to words everywhere</label>
           <label class="check"><input type="checkbox" id="ssound" ${soundOn() ? "checked" : ""}> Sounds (word audio + correct/wrong tones)</label>
+          <label>Colour theme (this device) <select id="stheme">${Object.entries(THEMES).map(([k, v]) => `<option value="${k}" ${getTheme() === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
           <button class="btn">Save settings</button>
         </form>
       </div>
@@ -1348,6 +1374,7 @@
       if (Number.isFinite(g) && g >= 5) p.settings.dailyGoal = Math.min(500, g);
       p.settings.showGlyphs = document.getElementById("sglyph").checked;
       p.settings.sound = document.getElementById("ssound").checked;
+      setTheme(document.getElementById("stheme").value);
       p.updatedAt = Date.now();
       persist();
       showToast("Settings saved.");
@@ -1494,8 +1521,10 @@
       body = `<p>Signed in as <b>${esc(u.name)}</b> · ${labels[syncStatus] || esc(syncStatus)}</p>
         ${syncStatus === "error" ? `<p class="warn">The cloud copy looks damaged. Your progress on this device is safe.</p><button class="btn danger" id="cloudOverwrite">Replace cloud copy with this device's progress</button>` : ""}
         <h3>Friends</h3>
-        <p>Your friend code: <code id="myCode">${esc(u.uid)}</code> <button class="btn" id="copyCode">Copy</button></p>
-        <form id="addFriend" class="row"><input id="friendCode" placeholder="Paste a friend's code" autocomplete="off"><button class="btn primary">Add friend</button></form>
+        ${p.friendCode
+          ? `<p class="code-line">Your friend code: <span class="friend-code" id="myCode" data-code="${esc(p.friendCode)}">${esc(p.friendCode.slice(0, 3))} ${esc(p.friendCode.slice(3))}</span> <button class="btn" id="copyCode">Copy</button></p>`
+          : `<p class="muted">Getting your friend code…</p>`}
+        <form id="addFriend" class="row"><input id="friendCode" inputmode="numeric" maxlength="64" placeholder="Friend's 6-digit code" autocomplete="off"><button class="btn primary">Add friend</button></form>
         <p id="friendMsg"></p>
         <button class="btn" id="cloudSignOut">Sign out</button>`;
     }
@@ -1515,7 +1544,7 @@
     on("cloudDownload", () => sync.link(null).then(() => go("#/home"), fail));
     on("cloudOverwrite", () => sync.overwriteCloud().then(() => showToast("Cloud copy replaced."), fail));
     on("copyCode", () => {
-      navigator.clipboard?.writeText(document.getElementById("myCode").textContent).then(() => showToast("Code copied — send it to your friend."), () => {});
+      navigator.clipboard?.writeText(document.getElementById("myCode").dataset.code).then(() => showToast("Code copied — send it to your friend."), () => {});
     });
     $app.querySelectorAll("[data-link]").forEach((b) =>
       b.addEventListener("click", () => sync.link(b.dataset.link).then(() => { showToast("Linked! Your progress now syncs."); softRender(); }, fail))

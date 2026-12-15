@@ -86,6 +86,37 @@
       if (!me) return;
       unsubUser = adapter.listenUser(user.uid, onRemote);
       watchFriends();
+      ensureFriendCode().catch(() => {}); // offline? we'll try again next time
+    }
+
+    // Give this account a short 6-digit friend code (once). The code is
+    // reserved in the cloud (codes/{code} → uid) so nobody else can take it,
+    // then saved on the profile, which syncs it to your other devices.
+    const CODE_RE = /^[0-9]{6}$/;
+    let claiming = false;
+    async function ensureFriendCode() {
+      const me = linked();
+      if (!me || me.friendCode || claiming) return;
+      claiming = true;
+      const uid = user.uid;
+      try {
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const code = String(Math.floor(Math.random() * 1e6)).padStart(6, "0");
+          const won = await adapter.claimCode(code, uid);
+          if (!user || user.uid !== uid) return; // account changed meanwhile
+          if (won) {
+            const now = linked();
+            if (!now || now.friendCode) return; // another device got here first — keep theirs
+            putLocal({ ...now, friendCode: code });
+            schedulePush();
+            hooks.onChange();
+            return;
+          }
+          // that code belongs to someone else → try another one
+        }
+      } finally {
+        claiming = false;
+      }
     }
 
     function stopListening() {
@@ -171,6 +202,8 @@
           await adapter.setSummary(uid, summaryDoc(merged));
           if (stillSameUser()) setStatus("synced");
           if (written !== null) hooks.onChange();
+          // No friend code yet (e.g. the first try was offline)? Try again now.
+          if (stillSameUser() && !(linked() || {}).friendCode) ensureFriendCode().catch(() => {});
         }
       } catch (e) {
         if (stillSameUser()) {
@@ -262,11 +295,23 @@
       return p.id;
     }
 
+    // `code` = a 6-digit friend code ("482 913"), or an old long code.
     async function addFriend(code) {
       const me = linked();
-      code = String(code || "").trim();
       if (!me) throw new Store.StoreError("Sign in to add friends.");
-      if (!/^[A-Za-z0-9]{10,64}$/.test(code)) throw new Store.StoreError("That doesn't look like a friend code.");
+      const typed = String(code || "").replace(/[\s-]/g, "");
+      const uidAtStart = user.uid;
+      if (CODE_RE.test(typed)) {
+        if (typed === me.friendCode) throw new Store.StoreError("That's your own code!");
+        const found = await adapter.lookupCode(typed);
+        if (!user || user.uid !== uidAtStart) throw new Store.StoreError("The account changed — try again.");
+        if (!found) throw new Store.StoreError("No one has that code. Check the numbers and try again.");
+        code = found;
+      } else if (/^[A-Za-z0-9]{10,64}$/.test(typed)) {
+        code = typed; // old-style long code = the friend's account id
+      } else {
+        throw new Store.StoreError("Friend codes are 6 digits, like 482 913.");
+      }
       if (code === user.uid) throw new Store.StoreError("That's your own code!");
       if (!me.friendCodes.includes(code)) me.friendCodes.push(code);
       me.updatedAt = Date.now();
@@ -341,17 +386,30 @@
         ),
       setSummary: (uid, obj) => sumRef(uid).set(obj),
       listenSummary: (uid, cb) => sumRef(uid).onSnapshot((s) => cb(s.exists ? s.data() : null), () => cb(null)),
+      // Reserve a friend code. Resolves true if it's now ours, false if taken.
+      claimCode: (code, uid) =>
+        db.runTransaction(async (t) => {
+          const ref = db.collection("codes").doc(code);
+          const snap = await t.get(ref);
+          if (snap.exists) return snap.data().uid === uid;
+          t.set(ref, { uid });
+          return true;
+        }),
+      lookupCode: async (code) => {
+        const s = await db.collection("codes").doc(code).get();
+        return s.exists ? s.data().uid : null;
+      },
     };
   }
 
   // In-memory fake cloud for tests. One FakeCloud = one "server"; call
   // cloud.device() to get an adapter for each simulated device.
   function FakeCloud() {
-    const users = {}, sums = {};
+    const users = {}, sums = {}, codes = {};
     const userL = {}, sumL = {};
     const fire = (map, uid, val) => (map[uid] || []).forEach((cb) => cb(val));
     return {
-      users, sums,
+      users, sums, codes,
       device() {
         let authCb = null, signedIn = null;
         const dev = {
@@ -391,6 +449,16 @@
             (sumL[uid] ||= []).push(cb);
             if (sums[uid]) cb(sums[uid]);
             return () => (sumL[uid] = sumL[uid].filter((x) => x !== cb));
+          },
+          claimCode: async (code, uid) => {
+            if (dev.offline) throw new Error("offline");
+            if (codes[code]) return codes[code] === uid;
+            codes[code] = uid;
+            return true;
+          },
+          lookupCode: async (code) => {
+            if (dev.offline) throw new Error("offline");
+            return codes[code] ?? null;
           },
         };
         return dev;

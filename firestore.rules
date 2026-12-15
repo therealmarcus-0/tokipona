@@ -39,6 +39,19 @@ service cloud.firestore {
         && request.resource.data.updatedAt is number;
     }
 
+    // Short 6-digit friend codes: codes/{code} → { uid }.
+    // Signed-in users can look up ONE code (to add a friend) but can't list
+    // them. You can only claim a code for yourself, only if nobody has it yet
+    // (no "update" rule = an existing code can never be taken over).
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && code.matches('^[0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     // Everything else: no access.
     match /{document=**} {
       allow read, write: if false;

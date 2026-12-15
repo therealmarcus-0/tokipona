@@ -144,7 +144,7 @@ test("friends: add by code, see their live stats; bad codes refused", async () =
   await tick(30);
   assert.equal(m.friends.uidAnthony999.wordsLearned, 1, "friend's stats updated live");
   await assert.rejects(m.sync.addFriend("uidMarcus1234"), /own code/);
-  await assert.rejects(m.sync.addFriend("<script>"), /friend code/);
+  await assert.rejects(m.sync.addFriend("<script>"), /6 digits/);
   // the summary only has numbers + name + avatar (no email, no cards)
   assert.deepEqual(Object.keys(cloud.sums.uidAnthony999).sort(),
     ["accuracy", "avatar", "lessonsDone", "longest", "name", "streak", "testsPassed", "updatedAt", "wordsLearned", "wordsMature", "xp"]);
@@ -269,4 +269,62 @@ test("'Download my cloud progress' merges with a same-id profile already on the 
   assert.equal(laptop.me().xp, 500, "local XP kept");
   await tick(20);
   assert.equal(St.parseCloudProfile(cloud.users.uidMarcus1234).xp, 500, "and uploaded");
+});
+
+test("friend codes: each account gets its own 6-digit code; friends add each other with it", async () => {
+  const cloud = FakeCloud();
+  const m = device(cloud), a = device(cloud);
+  const pm = m.addProfile("Marcus"), pa = a.addProfile("Anthony");
+  await m.adapter.signIn("uidMarcus1234", "Marcus");
+  await m.sync.link(pm.id);
+  await a.adapter.signIn("uidAnthony999", "Anthony");
+  await a.sync.link(pa.id);
+  await tick(20);
+  const mc = m.me().friendCode, ac = a.me().friendCode;
+  assert.match(mc, /^[0-9]{6}$/);
+  assert.match(ac, /^[0-9]{6}$/);
+  assert.notEqual(mc, ac);
+  assert.equal(cloud.codes[mc], "uidMarcus1234");
+  // the code is synced in the cloud profile too
+  assert.equal(St.parseCloudProfile(cloud.users.uidMarcus1234).friendCode, mc);
+
+  await m.sync.addFriend(ac.slice(0, 3) + " " + ac.slice(3)); // typed with a space
+  assert.deepEqual(m.me().friendCodes, ["uidAnthony999"]);
+  assert.equal(m.friends.uidAnthony999.name, "Anthony");
+  await assert.rejects(m.sync.addFriend(mc), /own code/);
+  const unused = ["000000", "111111", "222222"].find((c) => !cloud.codes[c]);
+  await assert.rejects(m.sync.addFriend(unused), /No one has that code/);
+  await assert.rejects(m.sync.addFriend("12345"), /6 digits/);
+});
+
+test("friend codes: a taken code is skipped; second device keeps the same code", async () => {
+  const cloud = FakeCloud();
+  // fill the cloud with someone else's codes so collisions are likely
+  const realRandom = Math.random;
+  let n = 0;
+  Math.random = () => [0.1234561, 0.1234561, 0.7654321][Math.min(n++, 2)];
+  cloud.codes["123456"] = "uidSomeoneElse";
+  const pc = device(cloud), phone = device(cloud);
+  const p = pc.addProfile("Marcus");
+  await pc.adapter.signIn();
+  await pc.sync.link(p.id);
+  await tick(20);
+  Math.random = realRandom;
+  assert.equal(cloud.codes["123456"], "uidSomeoneElse", "someone else's code untouched");
+  assert.equal(pc.me().friendCode, "765432");
+  await phone.adapter.signIn();
+  await phone.sync.link(null);
+  await tick(20);
+  assert.equal(phone.me().friendCode, "765432", "phone uses the same code, doesn't make a new one");
+});
+
+test("merge keeps one friend code deterministically", () => {
+  const a = St.createProfile("M", "x"), b = JSON.parse(JSON.stringify(a));
+  a.friendCode = "555555";
+  b.friendCode = "222222";
+  assert.equal(St.mergeProfiles(a, b).friendCode, "222222");
+  assert.equal(St.mergeProfiles(b, a).friendCode, "222222");
+  b.friendCode = null;
+  assert.equal(St.mergeProfiles(a, b).friendCode, "555555");
+  assert.throws(() => St.validateProfile({ ...St.createProfile("M", "x"), friendCode: "<b>1" }), /friend code/);
 });
