@@ -13,13 +13,14 @@ Static web app (no build, no dependencies) for Marcus and Anthony to learn toki 
 - `js/sync.js` — cloud sync engine (**review-critical**). Adapter pattern: `firebaseAdapter` (real) / `FakeCloud` (tests). Every push is a transaction: read cloud → `Store.mergeProfiles` → write. Cloud data always goes through `Store.parseCloudProfile` (validation) before merging. Updates local profile objects IN PLACE (open lesson screens hold references).
 - `firestore.rules` — **review-critical**: the only thing protecting user data. Must be pasted into the Firebase console after any change (no CLI deploy).
 - `js/firebase-config.js` — public Firebase web config (not a secret by design). `null` = sync disabled.
-- `js/answers.js` — typed-answer checking. `js/exercises.js` — builds exercise lists. `js/app.js` — hash router + all screens.
+- `data/glosses.js` — hand-written SHORT meanings (1–3 items) for all 120 course words; this is what buttons show and what's quizzed. The full linku definition is only shown as extra info. validate-course enforces a gloss per course word.
+- `js/answers.js` — typed-answer checking, deliberately GENEROUS for English: accepts gloss + dictionary def + linku `ku` survey words (`WORDS[w].ku`), crude stemming, swapped-letter typos, words inside longer answers (but not with an added "not"). toki pona answers stay strict except a typo that isn't itself another real word. `js/exercises.js` — builds exercise lists. `js/app.js` — hash router + all screens.
 - `audio/`, `fonts/` — downloaded assets (CC BY-SA 4.0 linku audio, MIT nasin-nanpa font).
 
 ## Commands
 - `node --test` — unit tests (srs, answers, storage, merge, two-device sync with FakeCloud)
 - `node tools/validate-course.mjs` — run after ANY edit to course.js (checks words exist, each pu word taught once, sentences only use already-taught words)
-- `node tools/e2e.mjs . <empty-out-dir>` — full browser test in headless Chrome (guest mode + fake-cloud sync via `window.SONA_TEST`), screenshots to out dir. Real Firebase/Google sign-in can only be tested by Marcus by hand.
+- `node tools/e2e.mjs . <empty-out-dir>` — full browser test in headless Chrome, always `--mute-audio` (guest mode, Skip, Continue-bar visible at desktop/iPhone/Android sizes, sounds, fake-cloud sync via `window.SONA_TEST`), screenshots to out dir. Real Firebase/Google sign-in can only be tested by Marcus by hand.
 - `node tools/build-data.mjs` — refresh dictionary/audio/font (skips files that exist)
 
 ## Conventions
@@ -34,3 +35,4 @@ Static web app (no build, no dependencies) for Marcus and Anthony to learn toki 
 
 ## Firebase setup (done once by Marcus in the console)
 Project `sona-tokipona`: Authentication → Google enabled, authorized domain `therealmarcus-0.github.io`; Firestore in production mode with `firestore.rules` pasted in; web app config pasted into `js/firebase-config.js`.
+- UX rules from Marcus: every toki pona word on screen/in an answer is spoken (never before answering if it would give the answer away); Check/Continue bar is `position: fixed` at the bottom (no scrolling, safe-area aware); every question has Skip (in lessons it re-queues and doesn't hurt accuracy; in tests it counts wrong). Sound can be muted per profile (`settings.sound`).

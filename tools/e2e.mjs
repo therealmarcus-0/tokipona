@@ -269,6 +269,44 @@ await send("Page.reload"); await sleep(900);
 await ev(`location.hash="#/home"`); await sleep(300);
 await shot("17-mobile-home");
 
+// 10b. Skip + the bottom bar is reachable without scrolling on desktop, iPhone and Android sizes.
+await ev(`localStorage.setItem("sona.v1", ${JSON.stringify(before)})`);
+for (const [w, h, label] of [[1280, 800, "desktop"], [390, 844, "iphone"], [412, 915, "android"]]) {
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
+  await send("Page.reload"); await sleep(700);
+  await ev(`location.hash="#/lesson/u1l1"`); await sleep(300);
+  // step through notes + first intro, then sit on the first real question
+  for (let i = 0; i < 6 && !(await ev(`!!document.getElementById("skip")`)); i++) { await ev(`document.getElementById("next")?.click()`); await sleep(120); }
+  const vis = await ev(`(() => { const b = document.getElementById("skip").getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && window.scrollY === 0; })()`);
+  ok(vis, `${label}: Skip/Check bar visible without scrolling`);
+  await shot(`21-${label}-question`);
+  const total = await ev(`document.querySelector(".player-top .bar div").style.width`);
+  await ev(`document.getElementById("skip").click()`); await sleep(150);
+  const after = await ev(`(() => { const b = document.getElementById("next").getBoundingClientRect(); return { vis: b.top >= 0 && b.bottom <= innerHeight, skipped: document.querySelector(".fb-msg").textContent.includes("Skipped") }; })()`);
+  ok(after.vis && after.skipped, `${label}: Skip shows the answer and Continue is visible`);
+  await shot(`22-${label}-skipped`);
+}
+// a skipped question comes back at the end of the lesson
+await ev(`location.hash="#/home"`); await sleep(200);
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+await ev(`location.hash="#/lesson/u1l1"`); await sleep(300);
+for (let i = 0; i < 6 && !(await ev(`!!document.getElementById("skip")`)); i++) { await ev(`document.getElementById("next")?.click()`); await sleep(120); }
+await ev(`document.getElementById("skip").click()`); await sleep(100);
+const skipLog = await playThrough("skip-lesson");
+ok(await ev(`document.body.textContent.includes("Lesson complete") || document.body.textContent.includes("replayed")`), "lesson with a skip still completes");
+// sound: a sentence question creates audio for its words
+await ev(`window.__played = []; const _A = window.Audio; window.Audio = function (src) { __played.push(src); const a = new _A(src); return a; };`);
+await ev(`location.hash="#/lesson/u1l2"`); await sleep(300);
+let sawSentence = false;
+for (let i = 0; i < 60; i++) {
+  await ev(SOLVER);
+  if (!(await ev(`!!document.querySelector(".player")`))) break;
+  if (await ev(`(document.querySelector(".q")?.textContent || "").startsWith("Translate")`)) { sawSentence = true; await sleep(1500); break; }
+  await ev(`__solve(false)`); await sleep(40);
+}
+const played = await ev(`__played.length`);
+ok(sawSentence && played > 3, `sounds: words were played during the lesson (${played} clips)`);
+
 // 11. CLOUD SYNC with the in-memory fake cloud (window.SONA_TEST).
 await send("Emulation.clearDeviceMetricsOverride");
 await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.SONA_TEST = true;" });

@@ -29,9 +29,15 @@
 
   // Short English gloss for buttons, e.g. "communicate, say, think".
   // Particles have no plain meanings, so we show their bracketed explanation.
+  // Short meaning shown on buttons/questions. Course words use data/glosses.js
+  // (hand-written, 1–3 words). Other words: top 2 from the ku survey, else the
+  // dictionary definition.
   function gloss(word) {
+    const g = root.GLOSSES && root.GLOSSES[word];
+    if (g) return g;
     const w = W()[word];
     if (!w) return word;
+    if (w.ku && w.ku.length) return w.ku.slice(0, 2).join(", ");
     // for display keep the original wording (e.g. "e.g."), just drop bracketed notes
     const shown = w.def.replace(/\[[^\]]*\]|\([^)]*\)/g, " ").split(/[,;]/).map((s) => s.trim()).filter(Boolean);
     if (root.Answers.meaningsFromDef(w.def).length && shown.length) return shown.slice(0, 3).join(", ");
@@ -67,7 +73,15 @@
     const g = gloss(word);
     let cands = pool.filter((w) => w !== word && gloss(w) !== g);
     if (cands.length < n) cands = allCourseWords().filter((w) => w !== word && gloss(w) !== g);
-    return sample([...new Set(cands)], n);
+    // no two buttons may show the same meaning (ale and ali both mean "all")
+    const picked = [], seen = new Set([g]);
+    for (const w of shuffle([...new Set(cands)])) {
+      if (seen.has(gloss(w))) continue;
+      seen.add(gloss(w));
+      picked.push(w);
+      if (picked.length === n) break;
+    }
+    return picked;
   }
 
   function mcWord(word, ask, pool) {

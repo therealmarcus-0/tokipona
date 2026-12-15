@@ -56,6 +56,12 @@ async function main() {
       audio: pick ? `audio/${w.word}.mp3` : "",
       audioRemote: pick?.link ?? "",
       audioAuthor: pick?.author ?? "",
+      // English words real speakers use for this word (from the ku survey),
+      // most common first. Used to accept answers generously.
+      ku: Object.entries(w.ku_data ?? {})
+        .filter(([, score]) => score >= 20)
+        .sort((a, b) => b[1] - a[1])
+        .map(([en]) => en.toLowerCase()),
     };
   }
 

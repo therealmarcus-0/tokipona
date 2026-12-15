@@ -62,14 +62,79 @@
     else location.hash = hash;
   }
 
+  // ---------- sound ----------
+  // Every toki pona word you see or answer gets spoken. Only one recording plays
+  // at a time (a new one cuts off the old one). Sounds can be muted per profile.
+
+  const soundOn = () => P()?.settings.sound !== false;
+  let playToken = 0; // bumped to cancel whatever is playing
+  let current = null;
+
+  function stopAudio() {
+    playToken++;
+    if (current) current.pause();
+    current = null;
+  }
+
   // Plays a word's recording. Tries the bundled file, falls back to the internet copy.
-  function play(word) {
-    const w = W(word);
-    if (!w || !w.audio) return;
-    const a = new Audio(w.audio);
-    a.play().catch(() => {
-      if (w.audioRemote) new Audio(w.audioRemote).play().catch(() => {});
+  // Returns a promise that resolves when it finishes (or fails / is cut off).
+  function playOne(word, token) {
+    return new Promise((done) => {
+      const w = W(word);
+      if (!w || !w.audio || token !== playToken) return done();
+      const a = new Audio(w.audio);
+      current = a;
+      a.onended = done;
+      a.play().catch(() => {
+        if (!w.audioRemote || token !== playToken) return done();
+        const b = new Audio(w.audioRemote);
+        current = b;
+        b.onended = done;
+        b.play().catch(done);
+      });
     });
+  }
+
+  function play(word) {
+    if (!soundOn()) return;
+    stopAudio();
+    playOne(word, playToken);
+  }
+
+  // A whole sentence: each word's recording, one after another.
+  async function playSentence(text, delayMs = 0) {
+    if (!soundOn()) return;
+    stopAudio();
+    const token = playToken;
+    if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+    for (const w of String(text).toLowerCase().split(/\s+/)) {
+      if (token !== playToken) return;
+      if (W(w)) await playOne(w, token);
+    }
+  }
+
+  // Short "correct" / "wrong" tones made with Web Audio (no sound files needed).
+  let audioCtx = null;
+  function tone(kind) {
+    if (!soundOn()) return;
+    try {
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      const notes = kind === "good" ? [[660, 0], [880, 0.09]] : [[220, 0], [180, 0.12]];
+      for (const [freq, at] of notes) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = kind === "good" ? "sine" : "triangle";
+        o.frequency.value = freq;
+        const t = audioCtx.currentTime + at;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(t);
+        o.stop(t + 0.2);
+      }
+    } catch {
+      /* no Web Audio: just skip the tone */
+    }
   }
   const audioBtn = (w) => (W(w)?.audio ? `<button class="icon-btn" data-play="${esc(w)}" title="Play">🔊</button>` : "");
 
@@ -77,10 +142,17 @@
     root.querySelectorAll("[data-play]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
-        play(b.dataset.play);
+        const text = b.dataset.play;
+        if (text.includes(" ")) playSentence(text);
+        else play(text);
       })
     );
   }
+
+  // Every real toki pona word, for "is this typo actually another word?" checks.
+  const REAL_WORDS = new Set(Object.keys(window.WORDS));
+  // All answers we accept for a word in English (short gloss + dictionary + ku survey).
+  const meaningsOf = (w) => Answers.acceptedMeanings(W(w), gloss(w));
 
   function bar(pct, cls = "") {
     const p = Math.max(0, Math.min(100, Math.round(pct)));
@@ -231,14 +303,34 @@
           <span title="Streak">🔥 ${Store.displayStreak(p)}</span>
           <span title="XP today / daily goal" class="goal"><span class="ring" style="--p:${goalPct}"></span>${today}/${p.settings.dailyGoal} XP</span>
           ${sync ? `<a href="#/profile" id="syncChip" class="sync-chip" title="Cloud sync">${chipText()}</a>` : ""}
-          <a href="#/profile" class="me" title="Profile">${esc(p.avatar)} ${esc(p.name)}</a>
+          ${muteBtn()}
+          <a href="#/profile" class="me" title="Profile">${esc(p.avatar)} <span class="me-name">${esc(p.name)}</span></a>
         </div>
       </header>`;
+  }
+
+  // 🔊 / 🔇 button: turns all sounds on/off for this profile.
+  function muteBtn() {
+    return `<button class="icon-btn mute" data-mute title="Sounds on/off">${soundOn() ? "🔊" : "🔇"}</button>`;
+  }
+  function wireMute(root = $app) {
+    root.querySelectorAll("[data-mute]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const p = P();
+        if (!p) return;
+        p.settings.sound = !soundOn();
+        if (!p.settings.sound) stopAudio();
+        p.updatedAt = Date.now();
+        persist();
+        b.textContent = soundOn() ? "🔊" : "🔇";
+      })
+    );
   }
 
   function page(p, body) {
     $app.innerHTML = header(p) + `<div class="page">${body}</div>`;
     wireAudio();
+    wireMute();
   }
 
   // ---------- screens ----------
@@ -408,21 +500,52 @@
       const pct = (100 * pos) / queue.length;
       $app.innerHTML = `
         <div class="player">
-          <div class="player-top"><a href="#/home" class="icon-btn" title="Quit">✕</a>${bar(pct, "thick")}<span class="muted">${esc(opts.title)}</span></div>
+          <div class="player-top"><a href="#/home" class="icon-btn" title="Quit">✕</a>${bar(pct, "thick")}${muteBtn()}<span class="muted ptitle">${esc(opts.title)}</span></div>
           <div class="ex" id="ex"></div>
           <div class="feedback" id="fb"></div>
         </div>`;
+      wireMute();
       renderExercise(ex);
     }
 
     function footer(html) {
-      document.getElementById("fb").innerHTML = html;
+      const fb = document.getElementById("fb");
+      fb.className = "feedback";
+      fb.innerHTML = `<div class="fb-inner">${html}</div>`;
     }
 
-    // Called by every graded exercise. `word` = which word this tested (for the deck).
-    function result(ok, ex, shownAnswer, note = "") {
-      answered++;
-      p.stats.answered++;
+    // The bottom bar while a question is open: Skip on the left, Check (if any) on the right.
+    function actionBar(ex, checkLabel) {
+      footer(`<button class="btn ghost" id="skip">Skip</button>${checkLabel ? `<button class="btn primary" id="check">${checkLabel}</button>` : "<span></span>"}`);
+      document.getElementById("skip").addEventListener("click", () => {
+        const box = document.getElementById("ex");
+        if (box.dataset.done) return;
+        box.dataset.done = "1";
+        box.querySelectorAll("button, input").forEach((el) => (el.disabled = true));
+        if (ex.type === "mc") {
+          // highlight the right option so you can see it
+          box.querySelectorAll(".opt").forEach((b, j) => ex.options[j] === ex.answer && b.classList.add("right"));
+        }
+        result(false, ex, "", { skipped: true });
+      });
+    }
+
+    // What the right answer looks like, for the feedback bar.
+    function answerText(ex) {
+      if (ex.type === "match") return ex.pairs.map((x) => `${esc(x[0])} = ${esc(gloss(x[0]))}`).join(" · ");
+      if (ex.type === "tiles") return esc(ex.answer);
+      if (ex.ask === "sent") return `${esc(ex.prompt)} = ${esc(ex.answer)}`;
+      if (ex.ask === "tp2glyph" || ex.ask === "glyph2tp") return `${glyph(ex.word)} ${esc(ex.word)} = ${esc(gloss(ex.word))}`;
+      return `${esc(ex.word)} = ${esc(gloss(ex.word))}`;
+    }
+
+    // Called by every graded exercise (and by Skip).
+    function result(ok, ex, note = "", { skipped = false } = {}) {
+      if (!(skipped && !isTest)) {
+        // a skip in a LESSON doesn't count against your accuracy (it still comes back)
+        answered++;
+        p.stats.answered++;
+      }
       if (ok) {
         correct++;
         p.stats.correct++;
@@ -430,15 +553,22 @@
       } else {
         for (const w of wordsOf(ex)) missed.add(w);
         if (ex.word) singleMissed.add(ex.word);
-        // In lessons, wrong exercises come back at the end (not in tests).
+        // In lessons, wrong/skipped exercises come back at the end (not in tests).
         if (!isTest) queue.push({ ...ex, retry: true });
       }
+      // Sound: a quick tone, then the toki pona answer spoken out loud.
+      if (!skipped) tone(ok ? "good" : "bad");
+      if (ex.type === "tiles") playSentence(ex.answer, 250);
+      else if (ex.ask === "sent") playSentence(ex.prompt, 250);
+      else if (ex.word) setTimeout(() => play(ex.word), 250);
+
       const fb = document.getElementById("fb");
-      fb.className = "feedback " + (ok ? "good" : "bad");
-      footer(`
-        <div class="fb-msg">${ok ? "✅ Correct!" : "❌ Not quite."} ${note}
-          ${!ok || note ? `<div>Answer: <b>${shownAnswer}</b></div>` : ""}</div>
-        <button class="btn ${ok ? "primary" : "danger"}" id="next">Continue ⏎</button>`);
+      fb.className = "feedback " + (ok ? "good" : skipped ? "meh" : "bad");
+      const full = ex.word && W(ex.word) ? `<div class="tiny muted full-def">Dictionary: ${esc(W(ex.word).def)}</div>` : "";
+      fb.innerHTML = `<div class="fb-inner">
+        <div class="fb-msg">${ok ? "✅ Correct!" : skipped ? "⏭ Skipped" : "❌ Not quite."} ${note}
+          <div>${answerText(ex)}</div>${full}</div>
+        <button class="btn ${ok ? "primary" : skipped ? "" : "danger"}" id="next">Continue ⏎</button></div>`;
       const next = document.getElementById("next");
       next.focus();
       next.addEventListener("click", () => {
@@ -468,6 +598,7 @@
       const box = document.getElementById("ex");
       const showG = p.settings.showGlyphs || opts.glyphs;
       const retry = ex.retry ? `<p class="retry">↻ Let's try that one again</p>` : "";
+      stopAudio();
 
       if (ex.type === "notes") {
         box.innerHTML = `<h2>📖 ${esc(ex.title)}</h2><div class="notes">${ex.notes.map((n) => `<p>${n}</p>`).join("")}</div>`;
@@ -479,16 +610,19 @@
           <div class="word-card">
             <div class="big-word">${esc(ex.word)} ${audioBtn(ex.word)}</div>
             ${glyph(ex.word, "huge")}
-            <div class="def">${esc(w.def)}</div>
-            ${w.pu ? `<div class="pu muted"><b>pu:</b> ${esc(w.pu)}</div>` : ""}
+            <div class="gloss">${esc(gloss(ex.word))}</div>
+            <details class="more"><summary>Full dictionary meaning</summary>
+              <div class="def">${esc(w.def)}</div>
+              ${w.pu ? `<div class="pu muted"><b>pu:</b> ${esc(w.pu)}</div>` : ""}</details>
           </div>`;
         wireAudio(box);
         play(ex.word);
         return continueOnly();
       }
       if (ex.type === "glyphs") {
-        box.innerHTML = `<h2>New glyphs</h2><p class="muted">Look at each one — many are little pictures of the meaning.</p>
-          <div class="glyph-grid">${ex.words.map((w) => `<div>${glyph(w, "big")}<span>${esc(w)}</span><small>${esc(gloss(w))}</small></div>`).join("")}</div>`;
+        box.innerHTML = `<h2>New glyphs</h2><p class="muted">Tap one to hear it. Many are little pictures of the meaning.</p>
+          <div class="glyph-grid">${ex.words.map((w) => `<button class="glyph-cell" data-play="${esc(w)}">${glyph(w, "big")}<span>${esc(w)}</span><small>${esc(gloss(w))}</small></button>`).join("")}</div>`;
+        wireAudio(box);
         return continueOnly();
       }
       if (ex.type === "mc") return renderMC(box, ex, retry, showG);
@@ -517,33 +651,39 @@
           optLabel = (o) => esc(o);
           break;
         case "tp2glyph":
-          q = `Which glyph is <b class="tp">${esc(ex.word)}</b>?`;
+          q = `Which glyph is <b class="tp">${esc(ex.word)}</b>? ${audioBtn(ex.word)}`;
           optLabel = (o) => glyph(o, "big");
           break;
         case "sent":
-          q = `Translate: <b class="tp">${esc(ex.prompt)}</b>`;
+          q = `Translate: <b class="tp">${esc(ex.prompt)}</b> <button class="icon-btn" data-play="${esc(ex.prompt)}" title="Play">🔊</button>`;
           optLabel = (o) => esc(o);
           break;
       }
       box.innerHTML = `${retry}<h2 class="q">${q}</h2>
         <div class="options">${ex.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd> ${optLabel(o)}</button>`).join("")}</div>`;
       wireAudio(box);
-      if (ex.ask === "audio") play(ex.word);
-      footer("");
+      // Speak whatever toki pona is on screen (never the hidden answer).
+      if (["tp2en", "audio", "tp2glyph"].includes(ex.ask)) play(ex.word);
+      if (ex.ask === "sent") playSentence(ex.prompt);
+      actionBar(ex, "");
       const choose = (i) => {
         if (box.dataset.done) return;
         box.dataset.done = "1";
-        const pick = ex.options[i];
-        const ok = pick === ex.answer;
+        const ok = ex.options[i] === ex.answer;
         box.querySelectorAll(".opt").forEach((b, j) => {
           b.disabled = true;
           if (ex.options[j] === ex.answer) b.classList.add("right");
           else if (j === i) b.classList.add("wrong");
         });
-        const ans = ex.ask === "sent" ? esc(ex.answer) : ex.ask === "tp2glyph" ? esc(ex.answer) + " " + glyph(ex.answer) : `${esc(ex.word)} = ${esc(gloss(ex.word))}`;
-        result(ok, ex, ans);
+        result(ok, ex);
       };
-      box.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => choose(+b.dataset.i)));
+      box.querySelectorAll(".opt").forEach((b) =>
+        b.addEventListener("click", () => {
+          // en2tp / glyph options are toki pona words: say them when tapped? No —
+          // that would give the answer away. They're spoken after you answer.
+          choose(+b.dataset.i);
+        })
+      );
       keyHandler = (e) => {
         const n = parseInt(e.key, 10);
         if (n >= 1 && n <= ex.options.length && !box.dataset.done) choose(n - 1);
@@ -556,20 +696,20 @@
         ? `Type the meaning of <b class="tp">${esc(ex.word)}</b> ${audioBtn(ex.word)} ${showG ? glyph(ex.word) : ""}`
         : `Type the toki pona word for <b>“${esc(gloss(ex.word))}”</b>`;
       box.innerHTML = `${retry}<h2 class="q">${q}</h2>
-        <form id="tf"><input id="ti" class="type-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${toEn ? "in English" : "in toki pona"}"></form>`;
+        <form id="tf"><input id="ti" class="type-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${toEn ? "in English — close is fine" : "in toki pona"}"></form>`;
       wireAudio(box);
-      footer(`<span class="muted tiny">${toEn ? "Any meaning from the dictionary counts." : ""}</span><button class="btn primary" id="check">Check ⏎</button>`);
+      if (toEn) play(ex.word);
+      actionBar(ex, "Check ⏎");
       const input = document.getElementById("ti");
       input.focus();
       const check = () => {
         if (box.dataset.done || !input.value.trim()) return;
         box.dataset.done = "1";
         input.disabled = true;
-        const r = toEn
-          ? Answers.checkEnglish(input.value, Answers.meaningsFromDef(W(ex.word).def))
-          : Answers.checkTokiPona(input.value, ex.word);
-        const full = `${esc(ex.word)} = ${esc(W(ex.word).def)}`;
-        result(r.correct, ex, full, r.typo ? "(watch the spelling)" : "");
+        const r = toEn ? Answers.checkEnglish(input.value, meaningsOf(ex.word)) : Answers.checkTokiPona(input.value, ex.word, REAL_WORDS);
+        // Right but not one of the short meanings / a typo → show what we matched.
+        const note = r.correct && r.typo ? "(close enough — watch the spelling)" : "";
+        result(r.correct, ex, note);
       };
       document.getElementById("tf").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -585,11 +725,12 @@
       box.innerHTML = `${retry}<h2 class="q">Tap the matching pairs</h2>
         <div class="match"><div>${left.map((w) => `<button class="opt m" data-side="l" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
         <div>${right.map((w) => `<button class="opt m" data-side="r" data-w="${esc(w)}">${rightLabel(w)}</button>`).join("")}</div></div>`;
-      footer("");
+      actionBar(ex, "");
       let sel = null, mistakes = 0, matched = 0;
       box.querySelectorAll(".m").forEach((b) =>
         b.addEventListener("click", () => {
           if (b.disabled) return;
+          if (b.dataset.side === "l") play(b.dataset.w); // hear every toki pona word you tap
           if (!sel || sel.dataset.side === b.dataset.side) {
             if (sel) sel.classList.remove("sel");
             sel = b;
@@ -603,15 +744,16 @@
               x.disabled = true;
             });
             matched++;
-            if (sel.dataset.side === "l") play(sel.dataset.w);
-            else play(b.dataset.w);
+            if (b.dataset.side === "r") play(b.dataset.w);
             sel = null;
             if (matched === ex.pairs.length) {
               const ok = mistakes === 0;
-              result(ok, ex, ex.pairs.map((x) => `${esc(x[0])} = ${esc(gloss(x[0]))}`).join(" · "), ok ? "" : `(${mistakes} mistake${mistakes > 1 ? "s" : ""})`);
+              box.dataset.done = "1";
+              result(ok, { ...ex, word: undefined }, ok ? "" : `(${mistakes} mistake${mistakes > 1 ? "s" : ""})`);
             }
           } else {
             mistakes++;
+            tone("bad");
             const s = sel;
             [s, b].forEach((x) => x.classList.add("wrong"));
             setTimeout(() => [s, b].forEach((x) => x.classList.remove("wrong", "sel")), 500);
@@ -625,14 +767,16 @@
       box.innerHTML = `${retry}<h2 class="q">Write this in toki pona:<br><b>${esc(ex.en)}</b></h2>
         <div class="answer-line" id="line"></div>
         <div class="tiles" id="bank">${ex.tiles.map((t, i) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join("")}</div>`;
-      footer(`<span></span><button class="btn primary" id="check">Check ⏎</button>`);
+      actionBar(ex, "Check ⏎");
       const line = document.getElementById("line");
       const bank = document.getElementById("bank");
       bank.querySelectorAll(".tile").forEach((t) =>
         t.addEventListener("click", () => {
           if (box.dataset.done) return;
           // move the tile between the bank and the answer line
-          (t.parentElement === bank ? line : bank).appendChild(t);
+          const adding = t.parentElement === bank;
+          (adding ? line : bank).appendChild(t);
+          if (adding) play(t.textContent); // hear each word as you build the sentence
           t.blur(); // so Enter means "Check", not "click this tile again"
         })
       );
@@ -641,7 +785,7 @@
         box.dataset.done = "1";
         const built = [...line.children].map((t) => t.textContent).join(" ");
         const r = Answers.checkTokiPona(built, [ex.answer, ...ex.alt]);
-        result(r.correct && !r.typo, ex, esc(ex.answer));
+        result(r.correct && !r.typo, ex);
       };
       document.getElementById("check").addEventListener("click", check);
     }
@@ -820,15 +964,16 @@
       }
       $app.innerHTML = `
         <div class="player">
-          <div class="player-top"><a href="#/home" class="icon-btn" title="Stop">✕</a>${bar((100 * done) / Math.max(1, startTotal), "thick")}<span class="muted">${queue.length} left</span></div>
+          <div class="player-top"><a href="#/home" class="icon-btn" title="Stop">✕</a>${bar((100 * done) / Math.max(1, startTotal), "thick")}${muteBtn()}<span class="muted ptitle">${queue.length} left</span></div>
           <div class="ex review-card">
             ${isNew ? `<span class="badge">new card</span>` : card.leech ? `<span class="badge warn">leech — this one's tricky</span>` : ""}
             ${prompt}
             <form id="rf"><input id="ri" class="type-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${placeholder}"></form>
           </div>
-          <div class="feedback" id="fb"><span class="muted tiny">Don't know? Leave it blank and press Enter.</span><button class="btn primary" id="check">Show answer ⏎</button></div>
+          <div class="feedback" id="fb"><div class="fb-inner"><button class="btn ghost" id="rskip">Skip</button><button class="btn primary" id="check">Check ⏎</button></div></div>
         </div>`;
       wireAudio();
+      wireMute();
       const input = document.getElementById("ri");
       input.focus();
       if (card.dir === "rec" && !p.settings.showGlyphs) play(card.word);
@@ -839,22 +984,24 @@
         let r = { correct: false, typo: false };
         if (val.trim()) {
           r = card.dir === "rec"
-            ? Answers.checkEnglish(val, Answers.meaningsFromDef(W(card.word).def))
-            : Answers.checkTokiPona(val, card.word);
+            ? Answers.checkEnglish(val, meaningsOf(card.word))
+            : Answers.checkTokiPona(val, card.word, REAL_WORDS);
           // particles have no typeable meaning — any attempt is self-graded
-          if (card.dir === "rec" && !Answers.meaningsFromDef(W(card.word).def).length) r = { correct: true, typo: false, self: true };
+          if (card.dir === "rec" && !meaningsOf(card.word).length) r = { correct: true, typo: false, self: true };
         }
         const suggested = !val.trim() ? SRS.AGAIN : r.self ? SRS.GOOD : r.correct ? (r.typo ? SRS.HARD : SRS.GOOD) : SRS.AGAIN;
         const now = Date.now();
         const labels = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
         const fb = document.getElementById("fb");
         fb.className = "feedback " + (suggested >= 3 ? "good" : suggested === 2 ? "meh" : "bad");
-        fb.innerHTML = `
+        if (val.trim() && !r.self) tone(r.correct ? "good" : "bad");
+        fb.innerHTML = `<div class="fb-inner">
           <div class="fb-msg">${!val.trim() ? "Here's the answer:" : r.self ? "Check yourself:" : r.correct ? (r.typo ? "✅ Right (check spelling)" : "✅ Correct!") : "❌ Not quite."}
-            <div><b class="tp">${esc(card.word)}</b> ${glyph(card.word)} ${audioBtn(card.word)} — ${esc(W(card.word).def)}</div></div>
+            <div><b class="tp">${esc(card.word)}</b> ${glyph(card.word)} ${audioBtn(card.word)} = <b>${esc(gloss(card.word))}</b></div>
+            <div class="tiny muted full-def">Dictionary: ${esc(W(card.word).def)}</div></div>
           <div class="grades">${[1, 2, 3, 4]
             .map((g) => `<button class="btn grade g${g} ${g === suggested ? "suggested" : ""}" data-g="${g}"><kbd>${g}</kbd> ${labels[g]}<small>${SRS.previewLabel(card, g, now)}</small></button>`)
-            .join("")}</div>`;
+            .join("")}</div></div>`;
         wireAudio(fb);
         play(card.word);
         fb.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => gradeIt(+b.dataset.g)));
@@ -889,6 +1036,10 @@
         reveal();
       });
       document.getElementById("check").addEventListener("click", reveal);
+      document.getElementById("rskip").addEventListener("click", () => {
+        input.value = ""; // skipping = "I don't know" → shows the answer, suggests Again
+        reveal();
+      });
     }
 
     function finished() {
@@ -1135,6 +1286,7 @@
           <label>New cards per day (from vocab sets) <input type="number" min="0" max="100" id="snew" value="${p.settings.newPerDay}"></label>
           <label>Daily XP goal <input type="number" min="5" max="500" id="sgoal" value="${p.settings.dailyGoal}"></label>
           <label class="check"><input type="checkbox" id="sglyph" ${p.settings.showGlyphs ? "checked" : ""}> Show sitelen pona glyphs next to words everywhere</label>
+          <label class="check"><input type="checkbox" id="ssound" ${soundOn() ? "checked" : ""}> Sounds (word audio + correct/wrong tones)</label>
           <button class="btn">Save settings</button>
         </form>
       </div>
@@ -1195,6 +1347,7 @@
       if (Number.isFinite(n) && n >= 0) p.settings.newPerDay = Math.min(100, n);
       if (Number.isFinite(g) && g >= 5) p.settings.dailyGoal = Math.min(500, g);
       p.settings.showGlyphs = document.getElementById("sglyph").checked;
+      p.settings.sound = document.getElementById("ssound").checked;
       p.updatedAt = Date.now();
       persist();
       showToast("Settings saved.");
@@ -1386,6 +1539,7 @@
 
   function render() {
     keyHandler = null;
+    stopAudio();
     window.scrollTo(0, 0);
     if (loadError) {
       $app.innerHTML = `<div class="center-card"><h1>⚠ Can't load progress</h1><p>${esc(loadError)}</p>

@@ -17,10 +17,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Run the two browser data files in a sandbox that has a fake `window`.
 const sandbox = { window: {} };
 vm.createContext(sandbox);
-for (const f of ["data/words.js", "data/course.js"]) {
+for (const f of ["data/words.js", "data/course.js", "data/glosses.js"]) {
   vm.runInContext(readFileSync(path.join(ROOT, f), "utf8"), sandbox, { filename: f });
 }
-const { WORDS, COURSE, VOCAB_SETS } = sandbox.window;
+const { WORDS, COURSE, VOCAB_SETS, GLOSSES } = sandbox.window;
 
 const errors = [];
 const warn = [];
@@ -69,6 +69,15 @@ for (const set of VOCAB_SETS) {
 for (const w of taught.keys()) {
   if (!WORDS[w]?.glyph) warn.push(`"${w}" has no sitelen pona glyph`);
 }
+// Every course word needs a short gloss: 1–3 items, each a few words at most.
+for (const w of taught.keys()) {
+  const g = GLOSSES[w];
+  if (!g) { errors.push(`"${w}" has no short gloss in data/glosses.js`); continue; }
+  const items = g.split(",").map((x) => x.trim());
+  if (items.length > 3) errors.push(`gloss for "${w}" has more than 3 items: ${g}`);
+  if (items.some((x) => x.split(" ").length > 6)) errors.push(`gloss for "${w}" is too long: ${g}`);
+}
+for (const w of Object.keys(GLOSSES)) if (!taught.has(w)) warn.push(`gloss for "${w}" but it isn't taught`);
 
 const lessons = COURSE.units.reduce((n, u) => n + u.lessons.length, 0);
 console.log(`${COURSE.units.length} units, ${lessons} lessons, ${taught.size} words taught, ${sentenceCount} sentences`);

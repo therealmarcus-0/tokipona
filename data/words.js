@@ -10,7 +10,26 @@ window.WORDS = {
   "emoji": "❗",
   "audio": "audio/a.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/a.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "ah",
+   "oh",
+   "ha",
+   "ooh",
+   "gosh",
+   "uh",
+   "whoa",
+   "wow",
+   "um",
+   "huh",
+   "uh-huh",
+   "quite",
+   "gasp",
+   "hmm",
+   "mm-hmm",
+   "really",
+   "sigh"
+  ]
  },
  "akesi": {
   "word": "akesi",
@@ -22,7 +41,11 @@ window.WORDS = {
   "emoji": "🦎",
   "audio": "audio/akesi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/akesi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "reptile",
+   "frog"
+  ]
  },
  "ala": {
   "word": "ala",
@@ -34,7 +57,17 @@ window.WORDS = {
   "emoji": "❌",
   "audio": "audio/ala.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ala.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "none",
+   "not",
+   "zero",
+   "no",
+   "nothing",
+   "neither",
+   "nor",
+   "hardly"
+  ]
  },
  "alasa": {
   "word": "alasa",
@@ -46,7 +79,24 @@ window.WORDS = {
   "emoji": "🏹",
   "audio": "audio/alasa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/alasa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "hunt",
+   "hunting",
+   "pursuit",
+   "search",
+   "pursue",
+   "gather",
+   "finding",
+   "seek",
+   "explore",
+   "chase",
+   "locate",
+   "try",
+   "collect",
+   "quest",
+   "catch"
+  ]
  },
  "ale": {
   "word": "ale",
@@ -58,7 +108,32 @@ window.WORDS = {
   "emoji": "♾️",
   "audio": "audio/ale.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ale.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "every",
+   "everything",
+   "all",
+   "entire",
+   "universal",
+   "completely",
+   "total",
+   "entirely",
+   "universe",
+   "altogether",
+   "comprehensive",
+   "full",
+   "totally",
+   "each",
+   "fully",
+   "any",
+   "thoroughly",
+   "absolute",
+   "countless",
+   "general",
+   "complete",
+   "whole",
+   "hundred"
+  ]
  },
  "ali": {
   "word": "ali",
@@ -70,7 +145,12 @@ window.WORDS = {
   "emoji": "♾️",
   "audio": "audio/ali.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ali.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "all",
+   "entire",
+   "universe"
+  ]
  },
  "anpa": {
   "word": "anpa",
@@ -82,7 +162,18 @@ window.WORDS = {
   "emoji": "⬇️",
   "audio": "audio/anpa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/anpa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "down",
+   "bottom",
+   "lower",
+   "below",
+   "defeat",
+   "beneath",
+   "under",
+   "bow",
+   "underlying"
+  ]
  },
  "ante": {
   "word": "ante",
@@ -94,7 +185,46 @@ window.WORDS = {
   "emoji": "🔀",
   "audio": "audio/ante.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ante.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "changing",
+   "different",
+   "other",
+   "alter",
+   "modify",
+   "alternative",
+   "change",
+   "convert",
+   "edit",
+   "difference",
+   "transformation",
+   "differently",
+   "distinct",
+   "vary",
+   "transform",
+   "variation",
+   "contrast",
+   "distinction",
+   "replace",
+   "switch",
+   "another",
+   "else",
+   "conversion",
+   "adjustment",
+   "adapt",
+   "affect",
+   "adjust",
+   "distinguish",
+   "amendment",
+   "opposed",
+   "transition",
+   "unlike",
+   "separate",
+   "counterpart",
+   "diversity",
+   "adaptation",
+   "shift"
+  ]
  },
  "anu": {
   "word": "anu",
@@ -106,7 +236,16 @@ window.WORDS = {
   "emoji": "☯️",
   "audio": "audio/anu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/anu.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "or",
+   "whether",
+   "choice",
+   "selection",
+   "decide",
+   "either",
+   "select"
+  ]
  },
  "apeja": {
   "word": "apeja",
@@ -118,7 +257,11 @@ window.WORDS = {
   "emoji": "😢",
   "audio": "audio/apeja.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/apeja.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "shame",
+   "embarrassed"
+  ]
  },
  "awen": {
   "word": "awen",
@@ -130,7 +273,58 @@ window.WORDS = {
   "emoji": "⚓",
   "audio": "audio/awen.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/awen.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "await",
+   "stay",
+   "wait",
+   "preserve",
+   "remain",
+   "sustain",
+   "retain",
+   "defend",
+   "endure",
+   "continued",
+   "continue",
+   "secure",
+   "continuing",
+   "save",
+   "protect",
+   "keep",
+   "still",
+   "reserve",
+   "protection",
+   "remaining",
+   "continuous",
+   "stability",
+   "maintain",
+   "safe",
+   "security",
+   "stable",
+   "constant",
+   "protective",
+   "defence",
+   "left (remaining)",
+   "defensive",
+   "maintenance",
+   "rescue",
+   "stand",
+   "standing",
+   "steady",
+   "custody",
+   "pause",
+   "safely",
+   "guard",
+   "reservation",
+   "saving",
+   "suspend",
+   "hang",
+   "hesitate",
+   "ongoing",
+   "safety",
+   "conservation",
+   "delay"
+  ]
  },
  "e": {
   "word": "e",
@@ -142,7 +336,8 @@ window.WORDS = {
   "emoji": "⏩",
   "audio": "audio/e.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/e.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": []
  },
  "en": {
   "word": "en",
@@ -154,7 +349,11 @@ window.WORDS = {
   "emoji": "➕",
   "audio": "audio/en.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/en.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "and",
+   "plus"
+  ]
  },
  "epiku": {
   "word": "epiku",
@@ -166,7 +365,12 @@ window.WORDS = {
   "emoji": "😎",
   "audio": "audio/epiku.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/epiku.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "epic",
+   "awesome",
+   "amazing"
+  ]
  },
  "esun": {
   "word": "esun",
@@ -178,7 +382,31 @@ window.WORDS = {
   "emoji": "🛒",
   "audio": "audio/esun.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/esun.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "trading",
+   "shopping",
+   "trade",
+   "deal",
+   "commerce",
+   "purchase",
+   "sales",
+   "buy",
+   "transaction",
+   "market",
+   "sale",
+   "exchange",
+   "sell",
+   "retail",
+   "business",
+   "shop",
+   "commercial",
+   "store",
+   "financial",
+   "enterprise",
+   "economy",
+   "franchise"
+  ]
  },
  "ijo": {
   "word": "ijo",
@@ -190,7 +418,28 @@ window.WORDS = {
   "emoji": "🐚",
   "audio": "audio/ijo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ijo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "item",
+   "object",
+   "something",
+   "stuff",
+   "thing",
+   "entity",
+   "phenomenon",
+   "material",
+   "matter (n)",
+   "substance",
+   "anything",
+   "element",
+   "asset",
+   "being",
+   "chemical",
+   "subject",
+   "product",
+   "stock",
+   "example"
+  ]
  },
  "ike": {
   "word": "ike",
@@ -202,7 +451,48 @@ window.WORDS = {
   "emoji": "👎",
   "audio": "audio/ike.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ike.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "bad",
+   "harsh",
+   "badly",
+   "mean (adj)",
+   "evil",
+   "negative",
+   "problem",
+   "horrible",
+   "terrible",
+   "unfortunate",
+   "poorly",
+   "offensive",
+   "awful",
+   "trouble",
+   "tragic",
+   "cruel",
+   "wrong",
+   "complexity",
+   "inappropriate",
+   "issue",
+   "awkward",
+   "unfair",
+   "complicated",
+   "vice",
+   "hostile",
+   "difficulty",
+   "nasty",
+   "corrupt",
+   "corruption",
+   "challenging",
+   "complex",
+   "cursed",
+   "danger",
+   "hard (difficult)",
+   "harm",
+   "chaos",
+   "difficult",
+   "toxic",
+   "disorder"
+  ]
  },
  "ilo": {
   "word": "ilo",
@@ -214,7 +504,28 @@ window.WORDS = {
   "emoji": "⚙️",
   "audio": "audio/ilo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ilo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "tool",
+   "device",
+   "equipment",
+   "machine",
+   "app",
+   "hardware",
+   "robot",
+   "technological",
+   "mechanical",
+   "gear",
+   "tech",
+   "mechanism",
+   "software",
+   "technical",
+   "utility",
+   "instrument",
+   "application",
+   "technology",
+   "computer"
+  ]
  },
  "insa": {
   "word": "insa",
@@ -226,7 +537,26 @@ window.WORDS = {
   "emoji": "⏺️",
   "audio": "audio/insa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/insa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "inner",
+   "internal",
+   "interior",
+   "centre",
+   "guts",
+   "core",
+   "central",
+   "inside",
+   "middle",
+   "belly",
+   "stomach",
+   "internal organ",
+   "within",
+   "insert",
+   "amid",
+   "between",
+   "content"
+  ]
  },
  "isipin": {
   "word": "isipin",
@@ -238,7 +568,10 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/isipin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/isipin.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "think"
+  ]
  },
  "jaki": {
   "word": "jaki",
@@ -250,7 +583,28 @@ window.WORDS = {
   "emoji": "💩",
   "audio": "audio/jaki.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/jaki.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "dirty",
+   "trash",
+   "gross",
+   "garbage",
+   "mess",
+   "disgusting",
+   "junk",
+   "bacteria",
+   "nasty",
+   "crap",
+   "toxic",
+   "waste",
+   "infection",
+   "disease",
+   "shit",
+   "virus",
+   "bullshit",
+   "pollution",
+   "illness"
+  ]
  },
  "jami": {
   "word": "jami",
@@ -262,7 +616,8 @@ window.WORDS = {
   "emoji": "🤤",
   "audio": "audio/jami.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/jami.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "jan": {
   "word": "jan",
@@ -274,7 +629,26 @@ window.WORDS = {
   "emoji": "👤",
   "audio": "audio/jan.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/jan.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "person",
+   "human",
+   "people",
+   "anybody",
+   "dude",
+   "anyone",
+   "character",
+   "somebody",
+   "guy",
+   "being",
+   "individual",
+   "citizen",
+   "civilian",
+   "whoever",
+   "participant",
+   "hominidae",
+   "personal"
+  ]
  },
  "jasima": {
   "word": "jasima",
@@ -286,7 +660,12 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/jasima.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/jasima.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "reflect",
+   "opposite",
+   "reverse"
+  ]
  },
  "jelo": {
   "word": "jelo",
@@ -298,7 +677,11 @@ window.WORDS = {
   "emoji": "💛",
   "audio": "audio/jelo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/jelo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "yellow",
+   "golden"
+  ]
  },
  "jo": {
   "word": "jo",
@@ -310,7 +693,24 @@ window.WORDS = {
   "emoji": "👜",
   "audio": "audio/jo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/jo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "have",
+   "possess",
+   "carry",
+   "contain",
+   "own",
+   "hold",
+   "possession",
+   "ownership",
+   "consist",
+   "include",
+   "comprise",
+   "grasp",
+   "equip",
+   "bring",
+   "grip"
+  ]
  },
  "kala": {
   "word": "kala",
@@ -322,7 +722,12 @@ window.WORDS = {
   "emoji": "🐟",
   "audio": "audio/kala.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kala.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "fish",
+   "sea creature",
+   "salmon"
+  ]
  },
  "kalama": {
   "word": "kalama",
@@ -334,7 +739,13 @@ window.WORDS = {
   "emoji": "🔈",
   "audio": "audio/kalama.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kalama.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "sound",
+   "noise",
+   "tone",
+   "bang"
+  ]
  },
  "kama": {
   "word": "kama",
@@ -346,7 +757,27 @@ window.WORDS = {
   "emoji": "🚶",
   "audio": "audio/kama.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kama.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "coming",
+   "come",
+   "arrival",
+   "arrive",
+   "become",
+   "upcoming",
+   "emerging",
+   "emerge",
+   "happen",
+   "occur",
+   "next",
+   "arise",
+   "developmental",
+   "induce",
+   "visit",
+   "trigger",
+   "event",
+   "phenomenon"
+  ]
  },
  "kamalawala": {
   "word": "kamalawala",
@@ -358,7 +789,8 @@ window.WORDS = {
   "emoji": "💣",
   "audio": "audio/kamalawala.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/kamalawala.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "kapesi": {
   "word": "kapesi",
@@ -370,7 +802,10 @@ window.WORDS = {
   "emoji": "🟤",
   "audio": "audio/kapesi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/kapesi.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "brown"
+  ]
  },
  "kasi": {
   "word": "kasi",
@@ -382,7 +817,13 @@ window.WORDS = {
   "emoji": "🌴",
   "audio": "audio/kasi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kasi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "plant",
+   "bush",
+   "herb",
+   "tree"
+  ]
  },
  "ken": {
   "word": "ken",
@@ -394,7 +835,41 @@ window.WORDS = {
   "emoji": "💪",
   "audio": "audio/ken.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ken.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "able",
+   "potential",
+   "ability",
+   "capability",
+   "capable",
+   "may",
+   "possible",
+   "could",
+   "eligible",
+   "can",
+   "possibility",
+   "permission",
+   "likelihood",
+   "chance",
+   "probability",
+   "available",
+   "maybe",
+   "opportunity",
+   "possibly",
+   "odds",
+   "patentially",
+   "perhaps",
+   "liberty",
+   "enable",
+   "might",
+   "option",
+   "viable",
+   "privilege",
+   "allow",
+   "likely",
+   "freedom",
+   "prospect"
+  ]
  },
  "kepeken": {
   "word": "kepeken",
@@ -406,7 +881,17 @@ window.WORDS = {
   "emoji": "🔧",
   "audio": "audio/kepeken.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kepeken.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "use",
+   "utilize",
+   "via",
+   "employ",
+   "used",
+   "operate",
+   "interact",
+   "equip"
+  ]
  },
  "kijetesantakalu": {
   "word": "kijetesantakalu",
@@ -418,7 +903,11 @@ window.WORDS = {
   "emoji": "🦝",
   "audio": "audio/kijetesantakalu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kijetesantakalu.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "procyonid",
+   "musteloidea"
+  ]
  },
  "kiki": {
   "word": "kiki",
@@ -430,7 +919,10 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/kiki.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/kiki.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "spiky"
+  ]
  },
  "kili": {
   "word": "kili",
@@ -442,7 +934,18 @@ window.WORDS = {
   "emoji": "🍎",
   "audio": "audio/kili.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kili.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "fruit",
+   "vegetable",
+   "apple",
+   "kumquat",
+   "fungus",
+   "bean",
+   "nut",
+   "onion",
+   "tomato"
+  ]
  },
  "kin": {
   "word": "kin",
@@ -454,7 +957,13 @@ window.WORDS = {
   "emoji": "❕",
   "audio": "audio/kin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kin.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "also",
+   "too",
+   "especially",
+   "indeed"
+  ]
  },
  "kipisi": {
   "word": "kipisi",
@@ -466,7 +975,29 @@ window.WORDS = {
   "emoji": "✂️",
   "audio": "audio/kipisi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kipisi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "split",
+   "division",
+   "slice",
+   "cut",
+   "divide",
+   "chop",
+   "segment",
+   "section",
+   "portion",
+   "piece",
+   "part",
+   "half",
+   "rip",
+   "clip",
+   "separation",
+   "chunk",
+   "carve",
+   "percentage",
+   "sector",
+   "separate"
+  ]
  },
  "kiwen": {
   "word": "kiwen",
@@ -478,7 +1009,21 @@ window.WORDS = {
   "emoji": "💎",
   "audio": "audio/kiwen.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kiwen.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "solid",
+   "rock",
+   "stone",
+   "hard object",
+   "concrete",
+   "metal",
+   "steel",
+   "iron",
+   "firm",
+   "stiff",
+   "silver",
+   "plastic"
+  ]
  },
  "ko": {
   "word": "ko",
@@ -490,7 +1035,20 @@ window.WORDS = {
   "emoji": "🍦",
   "audio": "audio/ko.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ko.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "goo",
+   "semisolid",
+   "paste",
+   "powder",
+   "clay",
+   "sand",
+   "dust",
+   "cream",
+   "substance",
+   "dough",
+   "mud"
+  ]
  },
  "kokosila": {
   "word": "kokosila",
@@ -502,7 +1060,10 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/kokosila.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kokosila.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "speak another language in a toki pona only environment"
+  ]
  },
  "kon": {
   "word": "kon",
@@ -514,7 +1075,26 @@ window.WORDS = {
   "emoji": "💨",
   "audio": "audio/kon.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kon.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "air",
+   "soul",
+   "spirit",
+   "gas",
+   "essence",
+   "atmosphere",
+   "breathe",
+   "oxygen",
+   "breath",
+   "meaning",
+   "intangible",
+   "breathing",
+   "invisible entity",
+   "definition",
+   "abstract",
+   "breeze",
+   "smell"
+  ]
  },
  "ku": {
   "word": "ku",
@@ -526,7 +1106,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/ku.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ku.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": []
  },
  "kule": {
   "word": "kule",
@@ -538,7 +1119,16 @@ window.WORDS = {
   "emoji": "🌈",
   "audio": "audio/kule.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kule.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "colour",
+   "diverse",
+   "lgbtq+",
+   "paint",
+   "gay",
+   "lesbian",
+   "spectrum"
+  ]
  },
  "kulijo": {
   "word": "kulijo",
@@ -550,7 +1140,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/kulijo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/kulijo.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "kulupu": {
   "word": "kulupu",
@@ -562,7 +1153,56 @@ window.WORDS = {
   "emoji": "👥",
   "audio": "audio/kulupu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kulupu.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "group",
+   "organization",
+   "community",
+   "collective",
+   "tribe",
+   "squad",
+   "bunch",
+   "tribal",
+   "cluster",
+   "league",
+   "collection",
+   "society",
+   "association",
+   "crew",
+   "team",
+   "club",
+   "coalition",
+   "set",
+   "gathering",
+   "socially",
+   "category",
+   "institution",
+   "gang",
+   "assembly",
+   "meeting",
+   "network",
+   "pile",
+   "crowd",
+   "ethnic",
+   "bureau",
+   "class",
+   "partnership",
+   "social",
+   "array",
+   "stack",
+   "affiliation",
+   "committee",
+   "public",
+   "combination",
+   "sequence",
+   "establishment",
+   "pack",
+   "company",
+   "conference",
+   "demographic",
+   "franchise",
+   "rally"
+  ]
  },
  "kute": {
   "word": "kute",
@@ -574,7 +1214,13 @@ window.WORDS = {
   "emoji": "👂",
   "audio": "audio/kute.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/kute.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "hear",
+   "listen",
+   "ear",
+   "hearing"
+  ]
  },
  "la": {
   "word": "la",
@@ -586,7 +1232,14 @@ window.WORDS = {
   "emoji": "🔼",
   "audio": "audio/la.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/la.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "if",
+   "while",
+   "depending",
+   "regarding",
+   "than"
+  ]
  },
  "lanpan": {
   "word": "lanpan",
@@ -598,7 +1251,12 @@ window.WORDS = {
   "emoji": "📥",
   "audio": "audio/lanpan.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lanpan.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "steal",
+   "seize",
+   "grab"
+  ]
  },
  "lape": {
   "word": "lape",
@@ -610,7 +1268,14 @@ window.WORDS = {
   "emoji": "😴",
   "audio": "audio/lape.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lape.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "sleep",
+   "asleep",
+   "rest",
+   "lay",
+   "lie (be in flat position)"
+  ]
  },
  "laso": {
   "word": "laso",
@@ -622,7 +1287,12 @@ window.WORDS = {
   "emoji": "🔵",
   "audio": "audio/laso.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/laso.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "blue",
+   "teal",
+   "green"
+  ]
  },
  "lawa": {
   "word": "lawa",
@@ -634,7 +1304,51 @@ window.WORDS = {
   "emoji": "😶",
   "audio": "audio/lawa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lawa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "govern",
+   "head",
+   "authority",
+   "control",
+   "ruling",
+   "leading",
+   "regulatory",
+   "manage",
+   "administrative",
+   "leadership",
+   "law",
+   "rule",
+   "lead",
+   "management",
+   "enforce",
+   "judicial",
+   "legal",
+   "mind",
+   "oversee",
+   "conduct",
+   "official",
+   "brain",
+   "regulate",
+   "administer",
+   "policy",
+   "cognitive",
+   "drive",
+   "executive",
+   "guide",
+   "mandate",
+   "regulation",
+   "administration",
+   "ownership",
+   "command",
+   "government",
+   "dominate",
+   "psychological",
+   "institutional",
+   "legislation",
+   "jurisdiction",
+   "main",
+   "regime"
+  ]
  },
  "leko": {
   "word": "leko",
@@ -646,7 +1360,15 @@ window.WORDS = {
   "emoji": "🧱",
   "audio": "audio/leko.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/leko.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "square",
+   "cube",
+   "block",
+   "stair",
+   "brick",
+   "polyhedron"
+  ]
  },
  "len": {
   "word": "len",
@@ -658,7 +1380,34 @@ window.WORDS = {
   "emoji": "👕",
   "audio": "audio/len.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/len.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "cloth",
+   "clothing",
+   "clothes",
+   "fabric",
+   "outfit",
+   "privacy",
+   "cover",
+   "dress",
+   "jacket",
+   "wear",
+   "shirt",
+   "t-shirt",
+   "hide",
+   "blanket",
+   "cotton",
+   "private",
+   "wrap",
+   "costume",
+   "silk",
+   "suit (n)",
+   "canvas",
+   "coverage",
+   "flag",
+   "hidden",
+   "underwear"
+  ]
  },
  "lete": {
   "word": "lete",
@@ -670,7 +1419,14 @@ window.WORDS = {
   "emoji": "❄️",
   "audio": "audio/lete.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lete.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "cold",
+   "raw",
+   "frozen",
+   "freeze",
+   "cool"
+  ]
  },
  "li": {
   "word": "li",
@@ -682,7 +1438,8 @@ window.WORDS = {
   "emoji": "▶️",
   "audio": "audio/li.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/li.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": []
  },
  "lili": {
   "word": "lili",
@@ -694,7 +1451,49 @@ window.WORDS = {
   "emoji": "🐭",
   "audio": "audio/lili.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lili.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "little",
+   "small",
+   "short",
+   "slight",
+   "junior",
+   "reduce",
+   "slightly",
+   "minimize",
+   "narrow",
+   "bit",
+   "minor",
+   "partly",
+   "reduction",
+   "brief",
+   "young",
+   "fewer",
+   "less",
+   "diminish",
+   "tiny",
+   "barely",
+   "decrease",
+   "minimal",
+   "partially",
+   "somewhat",
+   "inch",
+   "shallow",
+   "thin",
+   "subtle",
+   "lightly",
+   "kinda",
+   "hardly",
+   "partial",
+   "tight",
+   "particle",
+   "mere",
+   "mild",
+   "ounce",
+   "quarter",
+   "gram",
+   "shortage"
+  ]
  },
  "linja": {
   "word": "linja",
@@ -706,7 +1505,27 @@ window.WORDS = {
   "emoji": "〰️",
   "audio": "audio/linja.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/linja.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "cord",
+   "line",
+   "string",
+   "rope",
+   "thread",
+   "fibre",
+   "cable",
+   "link",
+   "connection",
+   "ray",
+   "row",
+   "streak",
+   "wire",
+   "hair",
+   "sequence",
+   "chain",
+   "connect",
+   "straight"
+  ]
  },
  "linluwi": {
   "word": "linluwi",
@@ -718,7 +1537,10 @@ window.WORDS = {
   "emoji": "🌐",
   "audio": "audio/linluwi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/linluwi.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "network"
+  ]
  },
  "lipu": {
   "word": "lipu",
@@ -730,7 +1552,37 @@ window.WORDS = {
   "emoji": "📄",
   "audio": "audio/lipu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lipu.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "paper",
+   "book",
+   "ticket",
+   "document",
+   "article",
+   "card",
+   "page",
+   "magazine",
+   "sheet",
+   "file",
+   "website",
+   "essay",
+   "novel",
+   "letter (in mail)",
+   "sign",
+   "publication",
+   "certificate",
+   "doc",
+   "journal",
+   "literature",
+   "flat",
+   "blog",
+   "list",
+   "pad",
+   "newspaper",
+   "poster",
+   "form",
+   "tag"
+  ]
  },
  "loje": {
   "word": "loje",
@@ -742,7 +1594,10 @@ window.WORDS = {
   "emoji": "🔴",
   "audio": "audio/loje.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/loje.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "red"
+  ]
  },
  "lon": {
   "word": "lon",
@@ -754,7 +1609,64 @@ window.WORDS = {
   "emoji": "📍",
   "audio": "audio/lon.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lon.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "at",
+   "exist",
+   "existing",
+   "real",
+   "located",
+   "presence",
+   "existence",
+   "yep",
+   "actual",
+   "on",
+   "true",
+   "living",
+   "yes",
+   "truth",
+   "reality",
+   "physical",
+   "yeah",
+   "genuine",
+   "truly",
+   "upon",
+   "in",
+   "alive",
+   "position",
+   "accurate",
+   "exactly",
+   "occupy",
+   "live",
+   "attendance",
+   "certainly",
+   "attend",
+   "indeed",
+   "right (not wrong)",
+   "definitely",
+   "life",
+   "honestly",
+   "legitimate",
+   "onto",
+   "location",
+   "correct",
+   "correctly",
+   "validity",
+   "occur",
+   "certain",
+   "physically",
+   "precisely",
+   "status",
+   "placement",
+   "amid",
+   "availability",
+   "fact",
+   "mm-hmm",
+   "sure",
+   "frankly",
+   "of course",
+   "regarding"
+  ]
  },
  "luka": {
   "word": "luka",
@@ -766,7 +1678,20 @@ window.WORDS = {
   "emoji": "✋",
   "audio": "audio/luka.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/luka.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "hand",
+   "arm",
+   "five",
+   "wrist",
+   "touch",
+   "palm",
+   "handful",
+   "gesture",
+   "tap",
+   "elbow",
+   "reach"
+  ]
  },
  "lukin": {
   "word": "lukin",
@@ -778,7 +1703,46 @@ window.WORDS = {
   "emoji": "👀",
   "audio": "audio/lukin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lukin.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "see",
+   "observe",
+   "look at",
+   "sight",
+   "gaze",
+   "observation",
+   "check",
+   "view",
+   "scan",
+   "watch",
+   "visual",
+   "examine",
+   "inspection",
+   "vision",
+   "notice",
+   "appearance",
+   "attention",
+   "surveillance",
+   "examination",
+   "detect",
+   "assess",
+   "stare",
+   "perceive",
+   "perception",
+   "try",
+   "glance",
+   "impression",
+   "reading",
+   "regard (v)",
+   "apparent",
+   "read",
+   "visible",
+   "eye",
+   "seek",
+   "encounter",
+   "investigation",
+   "monitor"
+  ]
  },
  "lupa": {
   "word": "lupa",
@@ -790,7 +1754,19 @@ window.WORDS = {
   "emoji": "🕳️",
   "audio": "audio/lupa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/lupa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "hole",
+   "door",
+   "orifice",
+   "pit",
+   "window",
+   "gate",
+   "entrance",
+   "gap",
+   "opening",
+   "dig"
+  ]
  },
  "ma": {
   "word": "ma",
@@ -802,7 +1778,43 @@ window.WORDS = {
   "emoji": "🏝️",
   "audio": "audio/ma.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ma.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "country",
+   "territory",
+   "land",
+   "realm",
+   "area",
+   "field",
+   "region",
+   "place",
+   "soil",
+   "earth",
+   "province",
+   "zone",
+   "ground",
+   "nation",
+   "environmental",
+   "environment",
+   "location",
+   "site",
+   "domain",
+   "national",
+   "world",
+   "nature",
+   "continent",
+   "landscape",
+   "setting",
+   "outdoors",
+   "habitat",
+   "dirt",
+   "sector",
+   "yard",
+   "kingdom",
+   "venue",
+   "outside",
+   "acre"
+  ]
  },
  "majuna": {
   "word": "majuna",
@@ -814,7 +1826,13 @@ window.WORDS = {
   "emoji": "👵",
   "audio": "audio/majuna.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/majuna.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "elderly",
+   "old",
+   "senior",
+   "historical"
+  ]
  },
  "mama": {
   "word": "mama",
@@ -826,7 +1844,22 @@ window.WORDS = {
   "emoji": "👪",
   "audio": "audio/mama.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/mama.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "parent",
+   "parental",
+   "mama",
+   "mommy",
+   "mom",
+   "creator",
+   "mother",
+   "foster",
+   "originator",
+   "father",
+   "daddy",
+   "founder",
+   "dad"
+  ]
  },
  "mani": {
   "word": "mani",
@@ -838,7 +1871,45 @@ window.WORDS = {
   "emoji": "💰",
   "audio": "audio/mani.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/mani.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "money",
+   "cash",
+   "monetary",
+   "currency",
+   "treasure",
+   "wealth",
+   "worth",
+   "cattle",
+   "dollar",
+   "financial",
+   "funding",
+   "fiscal",
+   "fee",
+   "wage",
+   "cost",
+   "valuable",
+   "pension",
+   "economic",
+   "expense",
+   "fund",
+   "budget",
+   "revenue",
+   "salary",
+   "credit",
+   "compensation",
+   "earnings",
+   "price",
+   "value",
+   "income",
+   "profit",
+   "subsidy",
+   "cow",
+   "toll",
+   "payment",
+   "large domesticated animal",
+   "wealthy"
+  ]
  },
  "meli": {
   "word": "meli",
@@ -850,7 +1921,17 @@ window.WORDS = {
   "emoji": "👧",
   "audio": "audio/meli.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/meli.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "female",
+   "lady",
+   "woman",
+   "girl",
+   "wife",
+   "cisgender woman",
+   "transgender woman",
+   "ma’am"
+  ]
  },
  "melome": {
   "word": "melome",
@@ -862,7 +1943,8 @@ window.WORDS = {
   "emoji": "👩‍❤️‍👩",
   "audio": "audio/melome.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/melome.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "meso": {
   "word": "meso",
@@ -874,7 +1956,14 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/meso.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/meso.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "average",
+   "moderate",
+   "medium",
+   "intermediate",
+   "ordinary"
+  ]
  },
  "mi": {
   "word": "mi",
@@ -886,7 +1975,20 @@ window.WORDS = {
   "emoji": "👈",
   "audio": "audio/mi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/mi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "i",
+   "me",
+   "my",
+   "mine",
+   "our",
+   "myself",
+   "us",
+   "self",
+   "we",
+   "ours",
+   "ourselves"
+  ]
  },
  "mije": {
   "word": "mije",
@@ -898,7 +2000,17 @@ window.WORDS = {
   "emoji": "👨",
   "audio": "audio/mije.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/mije.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "male",
+   "man",
+   "husband",
+   "cisgender man",
+   "sir",
+   "boyfriend",
+   "guy",
+   "gentleman"
+  ]
  },
  "mijomi": {
   "word": "mijomi",
@@ -910,7 +2022,8 @@ window.WORDS = {
   "emoji": "👨‍❤️‍👨",
   "audio": "audio/mijomi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/mijomi.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "misa": {
   "word": "misa",
@@ -922,7 +2035,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/misa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/misa.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "misikeke": {
   "word": "misikeke",
@@ -934,7 +2048,14 @@ window.WORDS = {
   "emoji": "💊",
   "audio": "audio/misikeke.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/misikeke.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "medication",
+   "medicine",
+   "cure",
+   "medical",
+   "pill"
+  ]
  },
  "moku": {
   "word": "moku",
@@ -946,7 +2067,25 @@ window.WORDS = {
   "emoji": "🍽️",
   "audio": "audio/moku.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/moku.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "eat",
+   "eating",
+   "food",
+   "consume",
+   "dining",
+   "consumption",
+   "meal",
+   "swallow",
+   "dinner",
+   "nutrition",
+   "drinking",
+   "chew",
+   "groceries",
+   "absorb",
+   "drink",
+   "lunch"
+  ]
  },
  "moli": {
   "word": "moli",
@@ -958,7 +2097,17 @@ window.WORDS = {
   "emoji": "💀",
   "audio": "audio/moli.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/moli.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "death",
+   "killing",
+   "dead",
+   "die",
+   "dying",
+   "kill",
+   "deadly",
+   "execution"
+  ]
  },
  "monsi": {
   "word": "monsi",
@@ -970,7 +2119,13 @@ window.WORDS = {
   "emoji": "⬅️",
   "audio": "audio/monsi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/monsi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "butt",
+   "back (anatomy)",
+   "ass",
+   "behind"
+  ]
  },
  "monsuta": {
   "word": "monsuta",
@@ -982,7 +2137,19 @@ window.WORDS = {
   "emoji": "👹",
   "audio": "audio/monsuta.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/monsuta.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "scary",
+   "fear",
+   "monster",
+   "horror",
+   "scare",
+   "disturbing",
+   "terror",
+   "beast",
+   "afraid",
+   "demon"
+  ]
  },
  "mu": {
   "word": "mu",
@@ -994,7 +2161,16 @@ window.WORDS = {
   "emoji": "😹",
   "audio": "audio/mu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/mu.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "meow",
+   "woof",
+   "animal vocalization",
+   "ribbit",
+   "purr",
+   "neigh",
+   "cock-a-doodle-doo"
+  ]
  },
  "mun": {
   "word": "mun",
@@ -1006,7 +2182,12 @@ window.WORDS = {
   "emoji": "🌙",
   "audio": "audio/mun.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/mun.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "moon",
+   "celestial body",
+   "star"
+  ]
  },
  "musi": {
   "word": "musi",
@@ -1018,7 +2199,25 @@ window.WORDS = {
   "emoji": "😃",
   "audio": "audio/musi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/musi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "entertainment",
+   "fun",
+   "funny",
+   "play",
+   "game",
+   "comedy",
+   "art",
+   "artistic",
+   "fascinating",
+   "humour",
+   "interesting",
+   "irony",
+   "creative",
+   "enjoy",
+   "sport",
+   "playoffs"
+  ]
  },
  "mute": {
   "word": "mute",
@@ -1030,7 +2229,51 @@ window.WORDS = {
   "emoji": "👐",
   "audio": "audio/mute.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/mute.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "many",
+   "much",
+   "multiple",
+   "plenty",
+   "very",
+   "lots",
+   "several",
+   "numerous",
+   "various",
+   "most",
+   "quantity",
+   "twenty",
+   "fifty",
+   "nine",
+   "thousand",
+   "majority",
+   "incredibly",
+   "million",
+   "amount",
+   "dozen",
+   "fifteen",
+   "twelve",
+   "eight",
+   "countless",
+   "hundred",
+   "billion",
+   "frequent",
+   "greatly",
+   "highly",
+   "mostly",
+   "excessive",
+   "exceed",
+   "six",
+   "deeply",
+   "quite",
+   "thirty",
+   "trillion",
+   "dose",
+   "particularly",
+   "increasingly",
+   "ten",
+   "extremely"
+  ]
  },
  "n": {
   "word": "n",
@@ -1042,7 +2285,12 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/n.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/n.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "um",
+   "mmm",
+   "hmm"
+  ]
  },
  "namako": {
   "word": "namako",
@@ -1054,7 +2302,18 @@ window.WORDS = {
   "emoji": "🧂",
   "audio": "audio/namako.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/namako.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "spice",
+   "extra",
+   "additional",
+   "adornment",
+   "extension",
+   "bonus",
+   "salt",
+   "fancy",
+   "special"
+  ]
  },
  "nanpa": {
   "word": "nanpa",
@@ -1066,7 +2325,25 @@ window.WORDS = {
   "emoji": "#️⃣",
   "audio": "audio/nanpa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/nanpa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "number",
+   "count",
+   "score",
+   "rating",
+   "rank",
+   "measurement",
+   "ranking",
+   "statistical",
+   "quantity",
+   "calculate",
+   "grade",
+   "percentage",
+   "edition",
+   "percent",
+   "statistics",
+   "version"
+  ]
  },
  "nasa": {
   "word": "nasa",
@@ -1078,7 +2355,21 @@ window.WORDS = {
   "emoji": "🌀",
   "audio": "audio/nasa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/nasa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "weird",
+   "strange",
+   "unusual",
+   "odd",
+   "drunk",
+   "silly",
+   "wild",
+   "ridiculous",
+   "psychoactive",
+   "confuse",
+   "nonsense",
+   "suspicious"
+  ]
  },
  "nasin": {
   "word": "nasin",
@@ -1090,7 +2381,53 @@ window.WORDS = {
   "emoji": "🛣️",
   "audio": "audio/nasin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/nasin.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "road",
+   "way",
+   "doctrine",
+   "method",
+   "path",
+   "avenue",
+   "manner",
+   "route",
+   "direction",
+   "street",
+   "orientation",
+   "trail",
+   "mode",
+   "technique",
+   "layout",
+   "system",
+   "course",
+   "passage",
+   "process",
+   "track",
+   "format",
+   "ideology",
+   "tactic",
+   "custom",
+   "aisle",
+   "journey",
+   "lane",
+   "norm",
+   "guideline",
+   "style",
+   "regular",
+   "procedure",
+   "order",
+   "plan",
+   "protocol",
+   "channel",
+   "routine",
+   "strategy",
+   "pattern",
+   "theme",
+   "angle",
+   "composition",
+   "policy",
+   "tendency"
+  ]
  },
  "nena": {
   "word": "nena",
@@ -1102,7 +2439,16 @@ window.WORDS = {
   "emoji": "🗻",
   "audio": "audio/nena.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/nena.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "hill",
+   "nose",
+   "button",
+   "ridge",
+   "peak",
+   "mountain",
+   "pile"
+  ]
  },
  "ni": {
   "word": "ni",
@@ -1114,7 +2460,16 @@ window.WORDS = {
   "emoji": "👇",
   "audio": "audio/ni.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ni.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "this",
+   "that",
+   "these",
+   "those",
+   "particular",
+   "specifically",
+   "there"
+  ]
  },
  "nimi": {
   "word": "nimi",
@@ -1126,7 +2481,17 @@ window.WORDS = {
   "emoji": "💬",
   "audio": "audio/nimi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/nimi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "name",
+   "word",
+   "term",
+   "title",
+   "lyrics",
+   "label",
+   "brand",
+   "so-called"
+  ]
  },
  "nimisin": {
   "word": "nimisin",
@@ -1138,7 +2503,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/nimisin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/nimisin.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "nja": {
   "word": "nja",
@@ -1150,7 +2516,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/nja.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/nja.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "noka": {
   "word": "noka",
@@ -1162,7 +2529,17 @@ window.WORDS = {
   "emoji": "🦵",
   "audio": "audio/noka.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/noka.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "leg",
+   "foot",
+   "lap",
+   "ankle",
+   "kick",
+   "heel",
+   "knee",
+   "base"
+  ]
  },
  "o": {
   "word": "o",
@@ -1174,7 +2551,14 @@ window.WORDS = {
   "emoji": "👋",
   "audio": "audio/o.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/o.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "hey",
+   "shall",
+   "should",
+   "ought",
+   "must"
+  ]
  },
  "ojuta": {
   "word": "ojuta",
@@ -1186,7 +2570,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/ojuta.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/ojuta.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "oke": {
   "word": "oke",
@@ -1198,7 +2583,8 @@ window.WORDS = {
   "emoji": "👌",
   "audio": "audio/oke.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/oke.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "oko": {
   "word": "oko",
@@ -1210,7 +2596,11 @@ window.WORDS = {
   "emoji": "👁️",
   "audio": "audio/oko.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/oko.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "eye",
+   "vision"
+  ]
  },
  "olin": {
   "word": "olin",
@@ -1222,7 +2612,21 @@ window.WORDS = {
   "emoji": "💕",
   "audio": "audio/olin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/olin.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "loving",
+   "love",
+   "romance",
+   "romantic",
+   "compassion",
+   "attraction",
+   "intimate",
+   "passion",
+   "beloved",
+   "loyalty",
+   "faithful",
+   "loyal"
+  ]
  },
  "omekapo": {
   "word": "omekapo",
@@ -1234,7 +2638,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/omekapo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/omekapo.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "ona": {
   "word": "ona",
@@ -1246,7 +2651,23 @@ window.WORDS = {
   "emoji": "👆",
   "audio": "audio/ona.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/ona.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "its",
+   "her",
+   "them",
+   "their",
+   "he",
+   "him",
+   "she",
+   "they",
+   "his",
+   "it",
+   "themselves",
+   "itself",
+   "herself",
+   "himself"
+  ]
  },
  "open": {
   "word": "open",
@@ -1258,7 +2679,24 @@ window.WORDS = {
   "emoji": "🔓",
   "audio": "audio/open.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/open.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "begin",
+   "open",
+   "start",
+   "beginning",
+   "initiate",
+   "starting",
+   "opening",
+   "initial",
+   "access",
+   "entry",
+   "engage",
+   "launch",
+   "starter",
+   "introduction",
+   "origin"
+  ]
  },
  "owe": {
   "word": "owe",
@@ -1270,7 +2708,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/owe.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/owe.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "pakala": {
   "word": "pakala",
@@ -1282,7 +2721,46 @@ window.WORDS = {
   "emoji": "💥",
   "audio": "audio/pakala.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pakala.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "broken",
+   "destruction",
+   "mistake",
+   "damage",
+   "damn",
+   "burst",
+   "goddamn",
+   "ruin",
+   "accident",
+   "destroy",
+   "error",
+   "heck",
+   "hurt",
+   "crash",
+   "injure",
+   "fail",
+   "harm",
+   "break",
+   "failure",
+   "fault",
+   "injury",
+   "flaw",
+   "crack",
+   "collapse",
+   "snap",
+   "fuck",
+   "fucking",
+   "trouble",
+   "rip",
+   "crush",
+   "explode",
+   "wound",
+   "violate",
+   "offense",
+   "strike",
+   "boom",
+   "crap"
+  ]
  },
  "pake": {
   "word": "pake",
@@ -1294,7 +2772,13 @@ window.WORDS = {
   "emoji": "🚧",
   "audio": "audio/pake.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pake.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "prevent",
+   "stop",
+   "forbid",
+   "lock"
+  ]
  },
  "pali": {
   "word": "pali",
@@ -1306,7 +2790,76 @@ window.WORDS = {
   "emoji": "✊",
   "audio": "audio/pali.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pali.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "do",
+   "work",
+   "construct",
+   "activity",
+   "make",
+   "produce",
+   "build",
+   "job",
+   "production",
+   "labour",
+   "working",
+   "action",
+   "task",
+   "create",
+   "function",
+   "occupation",
+   "operating",
+   "execute",
+   "project",
+   "craft",
+   "manufacturing",
+   "develop",
+   "generate",
+   "assemble",
+   "compose",
+   "act",
+   "profession",
+   "assignment",
+   "commit",
+   "creation",
+   "enact",
+   "operation",
+   "perform",
+   "effort",
+   "service",
+   "accomplish",
+   "implement",
+   "operate",
+   "implementation",
+   "behave",
+   "behaviour",
+   "processing",
+   "career",
+   "actively",
+   "employment",
+   "development",
+   "practice",
+   "execution",
+   "industry",
+   "invent",
+   "functional",
+   "procedure",
+   "role",
+   "achieve",
+   "construction",
+   "prepare",
+   "interact",
+   "accomplishment",
+   "undergo",
+   "busy",
+   "undertake",
+   "behavioural",
+   "industrial",
+   "productive",
+   "manipulate",
+   "participation",
+   "plan"
+  ]
  },
  "palisa": {
   "word": "palisa",
@@ -1318,7 +2871,17 @@ window.WORDS = {
   "emoji": "📏",
   "audio": "audio/palisa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/palisa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "stick",
+   "rod",
+   "stake",
+   "pole",
+   "branch",
+   "staff",
+   "bar",
+   "straight"
+  ]
  },
  "pan": {
   "word": "pan",
@@ -1330,7 +2893,15 @@ window.WORDS = {
   "emoji": "🍞",
   "audio": "audio/pan.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pan.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "bread",
+   "grain",
+   "wheat",
+   "rice",
+   "corn",
+   "carbohydrate"
+  ]
  },
  "pana": {
   "word": "pana",
@@ -1342,7 +2913,68 @@ window.WORDS = {
   "emoji": "📤",
   "audio": "audio/pana.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pana.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "give",
+   "put",
+   "deliver",
+   "grant",
+   "delivery",
+   "send",
+   "submit",
+   "provide",
+   "transfer",
+   "distribute",
+   "distribution",
+   "donate",
+   "appoint",
+   "contribute",
+   "output",
+   "given",
+   "publishing",
+   "share",
+   "yield",
+   "assign",
+   "deploy",
+   "offering",
+   "deposit",
+   "convey",
+   "emission",
+   "input",
+   "lend",
+   "offer",
+   "supply",
+   "pour",
+   "publish",
+   "release",
+   "export",
+   "gift",
+   "provision",
+   "shared",
+   "serve",
+   "spend",
+   "administer",
+   "attach",
+   "devote",
+   "donation",
+   "serving",
+   "spread",
+   "added",
+   "contribution",
+   "post",
+   "apply",
+   "toss",
+   "transmission",
+   "add",
+   "bring",
+   "present",
+   "install",
+   "introduce",
+   "show",
+   "dedicate",
+   "exhibit",
+   "insert"
+  ]
  },
  "penpo": {
   "word": "penpo",
@@ -1354,7 +2986,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "",
   "audioRemote": "",
-  "audioAuthor": ""
+  "audioAuthor": "",
+  "ku": []
  },
  "pi": {
   "word": "pi",
@@ -1366,7 +2999,10 @@ window.WORDS = {
   "emoji": "⏹️",
   "audio": "audio/pi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "concerning"
+  ]
  },
  "pika": {
   "word": "pika",
@@ -1378,7 +3014,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/pika.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/pika.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "pilin": {
   "word": "pilin",
@@ -1390,7 +3027,46 @@ window.WORDS = {
   "emoji": "❤️",
   "audio": "audio/pilin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pilin.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "emotion",
+   "feeling",
+   "feel",
+   "sentiment",
+   "mood",
+   "emotionally",
+   "heart",
+   "sense",
+   "attitude",
+   "emotional",
+   "notion",
+   "opinion",
+   "assume",
+   "hypothesis",
+   "impression",
+   "perceive",
+   "deem",
+   "assumption",
+   "believe",
+   "thinking",
+   "thought",
+   "speculation",
+   "conscience",
+   "suppose",
+   "experience",
+   "stimulus",
+   "reaction",
+   "suspicion",
+   "belief",
+   "idea",
+   "perception",
+   "touch",
+   "consider",
+   "estimated",
+   "outlook",
+   "mentally",
+   "think"
+  ]
  },
  "pimeja": {
   "word": "pimeja",
@@ -1402,7 +3078,14 @@ window.WORDS = {
   "emoji": "⚫",
   "audio": "audio/pimeja.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pimeja.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "black",
+   "dark",
+   "darkness",
+   "shadow",
+   "shade"
+  ]
  },
  "pini": {
   "word": "pini",
@@ -1414,7 +3097,32 @@ window.WORDS = {
   "emoji": "🏁",
   "audio": "audio/pini.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pini.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "end",
+   "finish",
+   "shut",
+   "ending",
+   "cease",
+   "conclude",
+   "outcome",
+   "close (v)",
+   "closed",
+   "latter",
+   "quit",
+   "final",
+   "complete",
+   "stop",
+   "off",
+   "cancel",
+   "conclusion",
+   "result",
+   "previous",
+   "pause",
+   "interrupt",
+   "lock",
+   "over"
+  ]
  },
  "pipi": {
   "word": "pipi",
@@ -1426,7 +3134,12 @@ window.WORDS = {
   "emoji": "🐞",
   "audio": "audio/pipi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pipi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "bug",
+   "insect",
+   "spider"
+  ]
  },
  "poka": {
   "word": "poka",
@@ -1438,7 +3151,17 @@ window.WORDS = {
   "emoji": "↔️",
   "audio": "audio/poka.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/poka.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "side",
+   "hip",
+   "beside",
+   "aside",
+   "closely",
+   "alongside",
+   "left (not right)",
+   "sidebar"
+  ]
  },
  "poki": {
   "word": "poki",
@@ -1450,7 +3173,33 @@ window.WORDS = {
   "emoji": "📦",
   "audio": "audio/poki.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/poki.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "container",
+   "jar",
+   "box",
+   "package",
+   "bag",
+   "basket",
+   "bucket",
+   "bottle",
+   "pot",
+   "cabinet",
+   "classify",
+   "drawer",
+   "locker",
+   "storage",
+   "case",
+   "bowl",
+   "sack",
+   "cup",
+   "cage",
+   "pack",
+   "purse",
+   "trunk",
+   "pitcher",
+   "cell"
+  ]
  },
  "pona": {
   "word": "pona",
@@ -1462,7 +3211,102 @@ window.WORDS = {
   "emoji": "👍",
   "audio": "audio/pona.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pona.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "good",
+   "appropriate",
+   "nice",
+   "acceptable",
+   "ok",
+   "fine",
+   "proper",
+   "simply",
+   "quality",
+   "valid",
+   "pleasant",
+   "friendly",
+   "positive",
+   "well",
+   "benefit",
+   "simple",
+   "virtue",
+   "alright",
+   "correct",
+   "fix",
+   "repair",
+   "advantage",
+   "cool",
+   "right (not wrong)",
+   "fixed",
+   "okay",
+   "helpful",
+   "kind",
+   "validity",
+   "ethical",
+   "ideal",
+   "improve",
+   "merit",
+   "peaceful",
+   "successfully",
+   "improvement",
+   "correction",
+   "fair",
+   "grace",
+   "ease",
+   "heal",
+   "successful",
+   "supportive",
+   "approval",
+   "awesome",
+   "adequate",
+   "correctly",
+   "effectiveness",
+   "decent",
+   "reasonable",
+   "civil",
+   "fairly",
+   "peace",
+   "plain",
+   "properly",
+   "terrific",
+   "thanks",
+   "welfare",
+   "wonderful",
+   "easy",
+   "elementary",
+   "enhance",
+   "improved",
+   "lovely",
+   "natural",
+   "resolve",
+   "well-being",
+   "worthy",
+   "efficiency",
+   "mercy",
+   "beautiful",
+   "courtesy",
+   "effective",
+   "elegant",
+   "justice",
+   "useful",
+   "comfortable",
+   "perfect",
+   "reliability",
+   "please",
+   "relieve",
+   "basic",
+   "better",
+   "free",
+   "honest",
+   "solve",
+   "success",
+   "easily",
+   "excellent",
+   "fascinating",
+   "morality",
+   "qualify",
+   "sufficient"
+  ]
  },
  "powe": {
   "word": "powe",
@@ -1474,7 +3318,16 @@ window.WORDS = {
   "emoji": "🧞",
   "audio": "audio/powe.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/powe.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "fake",
+   "pretend",
+   "trick",
+   "false",
+   "lie (saying untruth)",
+   "myth",
+   "fraud"
+  ]
  },
  "pu": {
   "word": "pu",
@@ -1486,7 +3339,11 @@ window.WORDS = {
   "emoji": "📖",
   "audio": "audio/pu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/pu.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "interact with toki pona: the language of good",
+   "officially"
+  ]
  },
  "puwa": {
   "word": "puwa",
@@ -1498,7 +3355,8 @@ window.WORDS = {
   "emoji": "☁️",
   "audio": "audio/puwa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/puwa.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "sama": {
   "word": "sama",
@@ -1510,7 +3368,32 @@ window.WORDS = {
   "emoji": "⚖️",
   "audio": "audio/sama.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sama.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "alike",
+   "equal",
+   "similar",
+   "equivalent",
+   "as",
+   "similarly",
+   "equality",
+   "equally",
+   "like",
+   "identical",
+   "likewise",
+   "related",
+   "associated",
+   "constant",
+   "relation",
+   "relate",
+   "even",
+   "seem",
+   "copy",
+   "equity",
+   "mutual",
+   "resemble",
+   "fellow"
+  ]
  },
  "san": {
   "word": "san",
@@ -1522,7 +3405,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/san.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/san.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "seli": {
   "word": "seli",
@@ -1534,7 +3418,22 @@ window.WORDS = {
   "emoji": "🔥",
   "audio": "audio/seli.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/seli.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "fire",
+   "heat",
+   "hot",
+   "burning",
+   "flame",
+   "burn",
+   "warm",
+   "warming",
+   "bake",
+   "temperature",
+   "cook",
+   "boil",
+   "cooking"
+  ]
  },
  "selo": {
   "word": "selo",
@@ -1546,7 +3445,25 @@ window.WORDS = {
   "emoji": "🔲",
   "audio": "audio/selo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/selo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "skin",
+   "boundary",
+   "surface",
+   "outer",
+   "peel",
+   "shape",
+   "layer",
+   "edge",
+   "outline",
+   "external",
+   "border",
+   "frame",
+   "margin",
+   "shell",
+   "barrier",
+   "cover"
+  ]
  },
  "seme": {
   "word": "seme",
@@ -1558,7 +3475,12 @@ window.WORDS = {
   "emoji": "❓",
   "audio": "audio/seme.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/seme.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "what",
+   "which",
+   "huh"
+  ]
  },
  "sewi": {
   "word": "sewi",
@@ -1570,7 +3492,32 @@ window.WORDS = {
   "emoji": "⬆️",
   "audio": "audio/sewi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sewi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "divine",
+   "upper",
+   "sacred",
+   "top",
+   "holy",
+   "sky",
+   "elevated",
+   "high",
+   "raise",
+   "spiritual",
+   "supreme",
+   "highly",
+   "peak",
+   "god",
+   "rise",
+   "above",
+   "superior",
+   "magical",
+   "summit",
+   "arise",
+   "religious",
+   "upstairs",
+   "weather"
+  ]
  },
  "sijelo": {
   "word": "sijelo",
@@ -1582,7 +3529,17 @@ window.WORDS = {
   "emoji": "🏋️",
   "audio": "audio/sijelo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sijelo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "body",
+   "torso",
+   "flesh",
+   "physically",
+   "form",
+   "figure",
+   "physical",
+   "self"
+  ]
  },
  "sike": {
   "word": "sike",
@@ -1594,7 +3551,28 @@ window.WORDS = {
   "emoji": "⭕",
   "audio": "audio/sike.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sike.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "circle",
+   "round",
+   "sphere",
+   "ball",
+   "loop",
+   "cycle",
+   "wheel",
+   "disc",
+   "globe",
+   "circuit",
+   "spin",
+   "ring",
+   "surround",
+   "curve",
+   "rolling",
+   "spot",
+   "orbit",
+   "twist",
+   "roll"
+  ]
  },
  "sin": {
   "word": "sin",
@@ -1606,7 +3584,23 @@ window.WORDS = {
   "emoji": "🎁",
   "audio": "audio/sin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sin.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "new",
+   "newly",
+   "fresh",
+   "again",
+   "back (i.e. as before or returned)",
+   "unprecedented",
+   "innovative",
+   "modern",
+   "additionally",
+   "another",
+   "recent",
+   "repeat",
+   "innovation",
+   "young"
+  ]
  },
  "sina": {
   "word": "sina",
@@ -1618,7 +3612,13 @@ window.WORDS = {
   "emoji": "👉",
   "audio": "audio/sina.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sina.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "you",
+   "your",
+   "yours",
+   "yourself"
+  ]
  },
  "sinpin": {
   "word": "sinpin",
@@ -1630,7 +3630,15 @@ window.WORDS = {
   "emoji": "➡️",
   "audio": "audio/sinpin.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sinpin.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "front",
+   "face (n)",
+   "wall",
+   "chest (anatomy)",
+   "ahead",
+   "barrier"
+  ]
  },
  "sitelen": {
   "word": "sitelen",
@@ -1642,7 +3650,39 @@ window.WORDS = {
   "emoji": "🖼️",
   "audio": "audio/sitelen.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sitelen.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "picture",
+   "image",
+   "graphic",
+   "symbol",
+   "drawing",
+   "illustration",
+   "photo",
+   "illustrate",
+   "painting",
+   "write",
+   "writing",
+   "written",
+   "depict",
+   "draw",
+   "photograph",
+   "portrait",
+   "icon",
+   "representation",
+   "mark",
+   "portray",
+   "record",
+   "render",
+   "text",
+   "note",
+   "sign",
+   "pattern",
+   "graph",
+   "poster",
+   "compose",
+   "letter (of alphabet)"
+  ]
  },
  "soko": {
   "word": "soko",
@@ -1654,7 +3694,11 @@ window.WORDS = {
   "emoji": "🍄",
   "audio": "audio/soko.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/soko.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "mushroom",
+   "fungus"
+  ]
  },
  "sona": {
   "word": "sona",
@@ -1666,7 +3710,40 @@ window.WORDS = {
   "emoji": "🧠",
   "audio": "audio/sona.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/sona.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "information",
+   "know",
+   "knowledge",
+   "understand",
+   "understanding",
+   "aware",
+   "info",
+   "wisdom",
+   "awareness",
+   "known",
+   "data",
+   "wise",
+   "recognition",
+   "recognize",
+   "expertise",
+   "intelligence",
+   "smart",
+   "sure",
+   "experienced",
+   "insight",
+   "educational",
+   "identify",
+   "clever",
+   "cognitive",
+   "conscious",
+   "familiar",
+   "logical",
+   "remember",
+   "acknowledge",
+   "logic",
+   "skill"
+  ]
  },
  "soto": {
   "word": "soto",
@@ -1678,7 +3755,8 @@ window.WORDS = {
   "emoji": "🤛",
   "audio": "audio/soto.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/soto.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "soweli": {
   "word": "soweli",
@@ -1690,7 +3768,30 @@ window.WORDS = {
   "emoji": "🐒",
   "audio": "audio/soweli.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/soweli.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "animal",
+   "deer",
+   "creature",
+   "dog",
+   "cat",
+   "llama",
+   "goat",
+   "musteloidea",
+   "beast",
+   "lion",
+   "capybara",
+   "pig",
+   "wolf",
+   "horse",
+   "mouse (2020)",
+   "tiger",
+   "hominidae",
+   "large domesticated animal",
+   "monkey",
+   "procyonid",
+   "rabbit"
+  ]
  },
  "su": {
   "word": "su",
@@ -1702,7 +3803,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/su.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/su.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "suli": {
   "word": "suli",
@@ -1714,7 +3816,79 @@ window.WORDS = {
   "emoji": "🐘",
   "audio": "audio/suli.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/suli.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "big",
+   "importance",
+   "large",
+   "important",
+   "significant",
+   "matter (v)",
+   "grand",
+   "significantly",
+   "huge",
+   "tall",
+   "vast",
+   "weight",
+   "crucial",
+   "extensive",
+   "prominent",
+   "broad",
+   "fat",
+   "long",
+   "substantial",
+   "significance",
+   "size",
+   "giant",
+   "heavy",
+   "extended",
+   "wide",
+   "considerable",
+   "thick",
+   "major",
+   "tremendous",
+   "extent",
+   "magnitude",
+   "great",
+   "height",
+   "length",
+   "vital",
+   "greatly",
+   "importantly",
+   "severe",
+   "dramatically",
+   "mass",
+   "essential",
+   "largely",
+   "massive",
+   "relevant",
+   "emphasize",
+   "fundamental",
+   "enormous",
+   "extend",
+   "stretch",
+   "heavily",
+   "critical",
+   "expand",
+   "expansion",
+   "depth",
+   "age",
+   "extension",
+   "volume",
+   "profound",
+   "deeply",
+   "density",
+   "widely",
+   "influential",
+   "dominant",
+   "dramatic",
+   "emphasis",
+   "grow",
+   "growth",
+   "super",
+   "mainly",
+   "remarkable"
+  ]
  },
  "suno": {
   "word": "suno",
@@ -1726,7 +3900,15 @@ window.WORDS = {
   "emoji": "☀️",
   "audio": "audio/suno.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/suno.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "sun",
+   "solar",
+   "light",
+   "sunlight",
+   "bright",
+   "shine"
+  ]
  },
  "supa": {
   "word": "supa",
@@ -1738,7 +3920,28 @@ window.WORDS = {
   "emoji": "🛏️",
   "audio": "audio/supa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/supa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "platform",
+   "table",
+   "shelf",
+   "board",
+   "furniture",
+   "flat",
+   "lie (be in flat position)",
+   "level",
+   "desk",
+   "couch",
+   "deck",
+   "bench",
+   "seat",
+   "stage",
+   "tablet",
+   "surface",
+   "chair",
+   "counter",
+   "pad"
+  ]
  },
  "sutopatikuna": {
   "word": "sutopatikuna",
@@ -1750,7 +3953,10 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/sutopatikuna.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/sutopatikuna.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "platypus"
+  ]
  },
  "suwi": {
   "word": "suwi",
@@ -1762,7 +3968,19 @@ window.WORDS = {
   "emoji": "🍭",
   "audio": "audio/suwi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/suwi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "sweet",
+   "cute",
+   "candy",
+   "sugar",
+   "gentle",
+   "dessert",
+   "tender",
+   "soft",
+   "darling",
+   "treat"
+  ]
  },
  "taki": {
   "word": "taki",
@@ -1774,7 +3992,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/taki.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/taki.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "tan": {
   "word": "tan",
@@ -1786,7 +4005,24 @@ window.WORDS = {
   "emoji": "↩️",
   "audio": "audio/tan.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/tan.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "from",
+   "reason",
+   "because of",
+   "by",
+   "source",
+   "basis",
+   "behalf of",
+   "origin",
+   "motive",
+   "cause",
+   "per",
+   "purpose",
+   "since",
+   "factor",
+   "incentive"
+  ]
  },
  "taso": {
   "word": "taso",
@@ -1798,7 +4034,29 @@ window.WORDS = {
   "emoji": "🤔",
   "audio": "audio/taso.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/taso.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "but",
+   "only",
+   "however",
+   "solely",
+   "although",
+   "exclusively",
+   "though",
+   "just",
+   "exclusive",
+   "despite",
+   "nonetheless",
+   "mere",
+   "merely",
+   "except",
+   "nevertheless",
+   "sole",
+   "yet",
+   "whereas",
+   "regardless",
+   "exception"
+  ]
  },
  "tawa": {
   "word": "tawa",
@@ -1810,7 +4068,47 @@ window.WORDS = {
   "emoji": "↪️",
   "audio": "audio/tawa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/tawa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "go",
+   "motion",
+   "move",
+   "toward",
+   "movement",
+   "to",
+   "towards",
+   "for",
+   "transit",
+   "travel",
+   "transportation",
+   "trip",
+   "walk",
+   "advance",
+   "onto",
+   "pass",
+   "transport",
+   "walking",
+   "migration",
+   "departure",
+   "from the perspective of",
+   "push",
+   "march",
+   "forth",
+   "proceed",
+   "slide",
+   "drift",
+   "according to",
+   "mobile",
+   "until",
+   "cross",
+   "transfer",
+   "approach",
+   "till",
+   "forward",
+   "attend",
+   "momentum",
+   "progress"
+  ]
  },
  "te": {
   "word": "te",
@@ -1822,7 +4120,8 @@ window.WORDS = {
   "emoji": "🤜",
   "audio": "audio/te.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/te.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "teje": {
   "word": "teje",
@@ -1834,7 +4133,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/teje.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/teje.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "telo": {
   "word": "telo",
@@ -1846,7 +4146,18 @@ window.WORDS = {
   "emoji": "💧",
   "audio": "audio/telo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/telo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "fluid",
+   "water",
+   "wet",
+   "wash",
+   "pond",
+   "pool",
+   "drink",
+   "shower",
+   "lake"
+  ]
  },
  "tenpo": {
   "word": "tenpo",
@@ -1858,7 +4169,26 @@ window.WORDS = {
   "emoji": "⏰",
   "audio": "audio/tenpo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/tenpo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "time",
+   "timing",
+   "session",
+   "occasion",
+   "phase",
+   "moment",
+   "circumstance",
+   "date",
+   "hour",
+   "appointment",
+   "scenario",
+   "event",
+   "season",
+   "period",
+   "interval",
+   "situation",
+   "instance"
+  ]
  },
  "to": {
   "word": "to",
@@ -1870,7 +4200,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/to.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/to.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "toki": {
   "word": "toki",
@@ -1882,7 +4213,73 @@ window.WORDS = {
   "emoji": "🗣️",
   "audio": "audio/toki.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/toki.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "communicate",
+   "communication",
+   "conversation",
+   "hello",
+   "say",
+   "speak",
+   "speech",
+   "talk",
+   "language",
+   "tell",
+   "statement",
+   "hi",
+   "discuss",
+   "discussion",
+   "discourse",
+   "mention",
+   "comment",
+   "refer",
+   "message",
+   "dialogue",
+   "express",
+   "remark",
+   "call",
+   "reporting",
+   "narrative",
+   "commentary",
+   "contact",
+   "disclose",
+   "respond",
+   "admit",
+   "proposal",
+   "verbal",
+   "tale",
+   "declare",
+   "interview",
+   "story",
+   "answer",
+   "testify",
+   "expression",
+   "report",
+   "phrase",
+   "excuse",
+   "hey",
+   "reply",
+   "response",
+   "greet",
+   "confess",
+   "declaration",
+   "interaction",
+   "suggest",
+   "quote",
+   "preach",
+   "state",
+   "describe",
+   "negotiate",
+   "claim",
+   "specify",
+   "feedback",
+   "accuse",
+   "consult",
+   "counsel",
+   "coverage",
+   "proposition",
+   "suggestion"
+  ]
  },
  "tomo": {
   "word": "tomo",
@@ -1894,7 +4291,32 @@ window.WORDS = {
   "emoji": "🏠",
   "audio": "audio/tomo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/tomo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "building",
+   "house",
+   "housing",
+   "chamber",
+   "home",
+   "room",
+   "shelter",
+   "residence",
+   "suite",
+   "domestic",
+   "structural",
+   "structure",
+   "facility",
+   "residential",
+   "establishment",
+   "household",
+   "apartment",
+   "cabin",
+   "station",
+   "hall",
+   "construction",
+   "institute",
+   "venue"
+  ]
  },
  "tonsi": {
   "word": "tonsi",
@@ -1906,7 +4328,13 @@ window.WORDS = {
   "emoji": "♐",
   "audio": "audio/tonsi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/tonsi.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "non-binary person",
+   "transgender person",
+   "gender non-conforming person",
+   "intersex person"
+  ]
  },
  "tu": {
   "word": "tu",
@@ -1918,7 +4346,17 @@ window.WORDS = {
   "emoji": "✌️",
   "audio": "audio/tu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/tu.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "two",
+   "pair",
+   "double",
+   "both",
+   "couple",
+   "twice",
+   "cut",
+   "divide"
+  ]
  },
  "unpa": {
   "word": "unpa",
@@ -1930,7 +4368,14 @@ window.WORDS = {
   "emoji": "🍆",
   "audio": "audio/unpa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/unpa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "sex",
+   "sexual",
+   "sexually",
+   "fucking",
+   "fuck"
+  ]
  },
  "unu": {
   "word": "unu",
@@ -1942,7 +4387,10 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/unu.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/unu.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "purple"
+  ]
  },
  "usawi": {
   "word": "usawi",
@@ -1954,7 +4402,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/usawi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/usawi.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "uta": {
   "word": "uta",
@@ -1966,7 +4415,15 @@ window.WORDS = {
   "emoji": "👄",
   "audio": "audio/uta.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/uta.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "mouth",
+   "lip",
+   "kiss",
+   "jaw",
+   "bite",
+   "chew"
+  ]
  },
  "utala": {
   "word": "utala",
@@ -1978,7 +4435,42 @@ window.WORDS = {
   "emoji": "⚔️",
   "audio": "audio/utala.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/utala.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "battle",
+   "fight",
+   "fighting",
+   "combat",
+   "conflict",
+   "contend",
+   "assault",
+   "attack",
+   "versus",
+   "compete",
+   "violent",
+   "challenge",
+   "hit",
+   "violence",
+   "struggle",
+   "war",
+   "contest",
+   "dispute",
+   "oppose",
+   "competitive",
+   "tackle",
+   "competition",
+   "aggressive",
+   "resist",
+   "beat",
+   "hostile",
+   "opposed",
+   "punch",
+   "confront",
+   "opposition",
+   "riot",
+   "against",
+   "strike"
+  ]
  },
  "wa": {
   "word": "wa",
@@ -1990,7 +4482,10 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/wa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/wa.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "whoa"
+  ]
  },
  "walo": {
   "word": "walo",
@@ -2002,7 +4497,11 @@ window.WORDS = {
   "emoji": "⚪",
   "audio": "audio/walo.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/walo.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "white",
+   "pale"
+  ]
  },
  "wan": {
   "word": "wan",
@@ -2014,7 +4513,36 @@ window.WORDS = {
   "emoji": "☝️",
   "audio": "audio/wan.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/wan.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "one",
+   "united",
+   "unity",
+   "combined",
+   "unite",
+   "single",
+   "unit",
+   "blend",
+   "combine",
+   "union",
+   "bind",
+   "solo",
+   "whole",
+   "integration",
+   "integrate",
+   "component",
+   "alone",
+   "together",
+   "mix",
+   "particular",
+   "segment",
+   "independent",
+   "portion",
+   "combination",
+   "primary",
+   "slice",
+   "part"
+  ]
  },
  "waso": {
   "word": "waso",
@@ -2026,7 +4554,15 @@ window.WORDS = {
   "emoji": "🦅",
   "audio": "audio/waso.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/waso.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "bird",
+   "chicken",
+   "duck",
+   "turkey",
+   "eagle",
+   "bat"
+  ]
  },
  "wasoweli": {
   "word": "wasoweli",
@@ -2038,7 +4574,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/wasoweli.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/wasoweli.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "wawa": {
   "word": "wawa",
@@ -2050,7 +4587,37 @@ window.WORDS = {
   "emoji": "⚡",
   "audio": "audio/wawa.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/wawa.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "power",
+   "strength",
+   "powerful",
+   "energy",
+   "strong",
+   "strongly",
+   "force",
+   "intense",
+   "bold",
+   "intensity",
+   "reinforce",
+   "firmly",
+   "strengthen",
+   "charge",
+   "brave",
+   "electrical",
+   "rapid",
+   "might",
+   "tough",
+   "electricity",
+   "fast",
+   "rapidly",
+   "compelling",
+   "confident",
+   "quickly",
+   "boost",
+   "glory",
+   "severe"
+  ]
  },
  "weka": {
   "word": "weka",
@@ -2062,7 +4629,49 @@ window.WORDS = {
   "emoji": "🛫",
   "audio": "audio/weka.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/weka.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "removal",
+   "rid",
+   "remove",
+   "apart",
+   "eliminate",
+   "omit",
+   "away",
+   "missing",
+   "absence",
+   "loss",
+   "delete",
+   "dismiss",
+   "distant",
+   "leave",
+   "abandon",
+   "far",
+   "vanish",
+   "avoid",
+   "disappear",
+   "exclude",
+   "out",
+   "distance",
+   "escape",
+   "drain",
+   "flee",
+   "reject",
+   "withdraw",
+   "ban",
+   "exit",
+   "resign",
+   "sweep",
+   "separation",
+   "skip",
+   "strip",
+   "fade",
+   "lack",
+   "wipe",
+   "lose",
+   "remote",
+   "separate"
+  ]
  },
  "wekama": {
   "word": "wekama",
@@ -2074,7 +4683,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/wekama.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/wekama.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "wile": {
   "word": "wile",
@@ -2086,7 +4696,66 @@ window.WORDS = {
   "emoji": "💭",
   "audio": "audio/wile.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/jlakuse/wile.mp3",
-  "audioAuthor": "jan Lakuse"
+  "audioAuthor": "jan Lakuse",
+  "ku": [
+   "want",
+   "wish",
+   "intend",
+   "require",
+   "need",
+   "desire",
+   "intention",
+   "willing",
+   "will",
+   "intent",
+   "preference",
+   "motivation",
+   "necessity",
+   "ought",
+   "yearn",
+   "necessary",
+   "ambition",
+   "hope",
+   "prefer",
+   "willingness",
+   "requirement",
+   "required",
+   "must",
+   "obligation",
+   "decision",
+   "should",
+   "demand",
+   "eager",
+   "request",
+   "agenda",
+   "goal",
+   "motive",
+   "select",
+   "would",
+   "criteria",
+   "dare",
+   "interested",
+   "opt",
+   "choose",
+   "consent",
+   "determination",
+   "expectation",
+   "objective",
+   "pick",
+   "shall",
+   "urge",
+   "depend",
+   "dependent",
+   "elect",
+   "deserve",
+   "selection",
+   "choice",
+   "incentive",
+   "strive",
+   "enthusiasm",
+   "interest",
+   "supposed"
+  ]
  },
  "wuwojiti": {
   "word": "wuwojiti",
@@ -2098,7 +4767,8 @@ window.WORDS = {
   "emoji": "",
   "audio": "audio/wuwojiti.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/wuwojiti.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": []
  },
  "yupekosi": {
   "word": "yupekosi",
@@ -2110,6 +4780,9 @@ window.WORDS = {
   "emoji": "📉",
   "audio": "audio/yupekosi.mp3",
   "audioRemote": "https://raw.githubusercontent.com/lipu-linku/ijo/main/kalama/kalaasi2023/yupekosi.mp3",
-  "audioAuthor": "kala Asi"
+  "audioAuthor": "kala Asi",
+  "ku": [
+   "change a creative work and unintentionally make it worse"
+  ]
  }
 };
