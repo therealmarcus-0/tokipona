@@ -1566,4 +1566,10 @@
 
   window.addEventListener("hashchange", render);
   render();
+
+  // Offline support for the installed app (see sw.js). Only works on the real
+  // website (http/https), not when index.html is opened as a file.
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Offline mode unavailable:", e));
+  }
 })();

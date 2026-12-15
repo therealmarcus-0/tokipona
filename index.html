@@ -6,6 +6,22 @@
   <meta name="theme-color" content="#58b03a">
   <title>sona — learn toki pona</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Install as an app ("Add to Home Screen") -->
+  <script>
+    // The app manifest only works on the real website (not when opened as a file).
+    if (location.protocol.startsWith("http")) {
+      const m = document.createElement("link");
+      m.rel = "manifest";
+      m.href = "manifest.webmanifest";
+      document.head.appendChild(m);
+    }
+  </script>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="sona">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
   <div id="banner" class="banner" hidden></div>
