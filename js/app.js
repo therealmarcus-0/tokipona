@@ -25,7 +25,6 @@
 
   const AVATARS = ["🐸", "🐻", "🦊", "🐱", "🐶", "🦉", "🐢", "🐙", "🌞", "🌙", "🌱", "⭐"];
   const XP = { lesson: 10, perfect: 5, test: 20, review: 1 };
-  const LEARN_AHEAD_MS = 20 * 60 * 1000; // like Anki: show learning cards up to 20 min early
 
   // ---------- small helpers ----------
 
@@ -272,6 +271,44 @@
     return Object.values(p.cards).filter((c) => c.state === "new").slice(0, left);
   }
 
+  // Each word has 2 cards (toki pona→English and English→toki pona). Showing
+  // both in a row feels like the same question twice, so — like Anki's
+  // "bury siblings" — once you've reviewed one direction of a word today, the
+  // other direction waits until tomorrow. Remembered per device in localStorage
+  // (not part of progress, so nothing to sync).
+  function buriedToday() {
+    try {
+      const b = JSON.parse(localStorage.getItem("sona.buried") || "{}");
+      return b.day === Store.dayKey() && b.words && typeof b.words === "object" ? b.words : {};
+    } catch {
+      return {};
+    }
+  }
+  function bury(word, dir) {
+    const words = buriedToday();
+    words[word] ??= dir; // remember which direction was done today
+    try {
+      localStorage.setItem("sona.buried", JSON.stringify({ day: Store.dayKey(), words }));
+    } catch {
+      /* storage full / private mode: worst case a sibling shows today */
+    }
+  }
+
+  // The cards a review session will show: due cards first, then today's new
+  // cards — at most ONE card per word, and never a buried sibling.
+  function reviewQueue(p, now = Date.now()) {
+    const buried = buriedToday();
+    const seen = new Set();
+    const out = [];
+    for (const c of [...dueCards(p, now), ...newCardsAvailable(p)]) {
+      if (seen.has(c.word)) continue;
+      if (buried[c.word] && buried[c.word] !== c.dir) continue;
+      seen.add(c.word);
+      out.push(c);
+    }
+    return out;
+  }
+
   function deckStats(p) {
     const byWord = {};
     for (const c of Object.values(p.cards)) {
@@ -294,7 +331,7 @@
   function header(p) {
     const today = p.xpByDay[Store.dayKey()] || 0;
     const goalPct = Math.min(100, (100 * today) / p.settings.dailyGoal);
-    const due = dueCards(p).length;
+    const due = reviewQueue(p).length;
     return `
       <header class="top">
         <a href="#/home" class="brand">sona <span class="sp">${W("sona")?.glyph || ""}</span></a>
@@ -406,8 +443,9 @@
 
   function screenHome(p) {
     const prog = courseProgress(p);
-    const due = dueCards(p).length;
-    const fresh = newCardsAvailable(p).length;
+    const queueNow = reviewQueue(p);
+    const due = queueNow.filter((c) => c.state !== "new").length;
+    const fresh = queueNow.length - due;
     const next = nextLesson(p);
     const ds = deckStats(p);
     const totalWords = Exercises.allCourseWords().length;
@@ -959,8 +997,9 @@
 
   function screenReview(p) {
     resetNewToday(p);
-    // Build the queue: due cards first, then today's allowance of new cards.
-    let queue = [...dueCards(p), ...newCardsAvailable(p)].map((c) => c.id);
+    // Each card is shown ONCE per session; your answer decides when it comes
+    // back (Again → next session, Good → tomorrow or later, …).
+    const queue = reviewQueue(p).map((c) => c.id);
     let done = 0, right = 0;
     const startTotal = queue.length;
 
@@ -971,11 +1010,6 @@
     }
 
     function draw() {
-      // learning cards due soon get pulled back in (learn-ahead), like Anki
-      if (!queue.length) {
-        const soon = dueCards(p, Date.now() + LEARN_AHEAD_MS).map((c) => c.id);
-        queue = soon;
-      }
       if (!queue.length) return finished();
       const card = p.cards[queue[0]];
       const isNew = card.state === "new";
@@ -1052,8 +1086,7 @@
         Store.addXP(p, XP.review);
         done++;
         queue.shift();
-        // still learning and due within 20 min → back of the queue
-        if (next.state !== "review" && next.due - now < LEARN_AHEAD_MS) queue.push(card.id);
+        bury(card.word, card.dir); // the other direction of this word waits until tomorrow
         persist();
         draw();
       };

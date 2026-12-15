@@ -167,7 +167,7 @@ ok(me.streak.current === 1, "streak = 1");
 // 3. review: fast-forward the cards so they're due, then review one correct, one blank
 await ev(`(()=>{const s=JSON.parse(localStorage.getItem("sona.v1"));for(const c of Object.values(s.profiles[s.activeId].cards))c.due=0;localStorage.setItem("sona.v1",JSON.stringify(s));location.hash="#/home";})()`);
 await sleep(200); await send("Page.reload"); await sleep(900);
-ok(await ev(`document.querySelector(".top nav .pill")?.textContent==="8"`), "header shows 8 reviews due");
+ok(await ev(`document.querySelector(".top nav .pill")?.textContent==="4"`), "header shows 4 reviews due (one card per word, not 8)");
 await ev(`location.hash="#/review"`); await sleep(300);
 await shot("06-review");
 // answer first card correctly
@@ -184,6 +184,35 @@ await ev(`document.querySelector(".grade.g1").click()`); await sleep(200);
 const st2 = await ev(`JSON.parse(localStorage.getItem("sona.v1"))`);
 const cards2 = Object.values(st2.profiles[st2.activeId].cards);
 ok(cards2.filter(c => c.reps === 2).length === 2, "two cards were graded in review (reps 1→2)");
+// finish the session pressing Again on everything: each word must appear exactly once, then the session ends
+const shownWords = [];
+for (let i = 0; i < 20; i++) {
+  if (!(await ev(`!!document.getElementById("ri")`))) break;
+  shownWords.push(await ev(`document.querySelector(".big-word").textContent.trim().split(" ")[0]`));
+  await ev(`document.getElementById("check").click()`); await sleep(120);
+  await ev(`document.querySelector(".grade.g1").click()`); await sleep(150);
+}
+ok(shownWords.length === 2 && new Set(shownWords).size === 2, "review: remaining 2 words shown once each, then done (" + shownWords.join(",") + ")");
+ok(await ev(`document.body.textContent.includes("Reviews done")`), "review: session ends instead of repeating cards");
+// a fresh session today shows nothing new from the other direction of those words
+await ev(`location.hash="#/home"`); await sleep(200); await ev(`location.hash="#/review"`); await sleep(300);
+ok(await ev(`!document.getElementById("ri") && document.body.textContent.includes("All caught up")`), "review: reopening right away shows nothing (Again = next session, not now)");
+// later today, when everything is due again: only the SAME direction returns, never the sibling
+await ev(`(() => { const st = JSON.parse(localStorage.getItem("sona.v1")); for (const c of Object.values(st.profiles[st.activeId].cards)) c.due = 0; localStorage.setItem("sona.v1", JSON.stringify(st)); })()`);
+await send("Page.reload"); await sleep(800);
+await ev(`location.hash="#/review"`); await sleep(300);
+const buried = await ev(`JSON.parse(localStorage.getItem("sona.buried")).words`);
+let siblingShown = false, count = 0;
+for (let i = 0; i < 20; i++) {
+  if (!(await ev(`!!document.getElementById("ri")`))) break;
+  const isRec = await ev(`!!document.querySelector(".big-word.tp")`);
+  const word = isRec ? await ev(`document.querySelector(".big-word").textContent.trim().split(" ")[0]`) : null;
+  if (isRec && buried[word] && buried[word] !== "rec") siblingShown = true;
+  count++;
+  await ev(`document.getElementById("check").click()`); await sleep(100);
+  await ev(`document.querySelector(".grade.g3").click()`); await sleep(120);
+}
+ok(count === 4 && !siblingShown, `review: later today, 4 cards (one per word), no sibling direction (${count})`);
 
 // 4. finish unit 1 lessons + test
 for (const l of ["u1l2", "u1l3"]) { await ev(`location.hash="#/lesson/${l}"`); await sleep(250); await playThrough(l); }
