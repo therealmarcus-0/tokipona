@@ -23,7 +23,8 @@
     state = null;
   }
 
-  const AVATARS = ["🐸", "🐻", "🦊", "🐱", "🐶", "🦉", "🐢", "🐙", "🌞", "🌙", "🌱", "⭐"];
+  const AVATARS = ["🐸", "🐻", "🦊", "🐱", "🐶", "🦉", "🐢", "🐙", "🐼", "🐧", "🦁", "🐨", "🐰", "🐝", "🦄", "🐳",
+    "🌞", "🌙", "🌱", "🌸", "🍄", "⭐", "🔥", "⚡", "🎮", "🎸", "⚽", "🏀", "🍕", "🚀", "👾", "🤖"];
   const XP = { lesson: 10, perfect: 5, test: 20, review: 1 };
 
   // ---------- small helpers ----------
@@ -1313,7 +1314,7 @@
     const friends = Object.values(p.friends);
     const live = Object.values(liveFriends);
     const backups = store.backups();
-    page(p, `<h1>${esc(p.avatar)} ${esc(p.name)}</h1>
+    page(p, `<div class="profile-title"><h1>${esc(p.avatar)} ${esc(p.name)}</h1><button class="btn" id="editProfile">✏️ Edit profile</button></div>
       <div class="card">${statBlock(me)}<h3>Last 12 weeks</h3>${heatmap(p)}</div>
 
       ${syncCard(p)}
@@ -1339,8 +1340,15 @@
         ${backups.length ? `<p class="tiny muted">Automatic backups before restores: ${backups.map((b, i) => `<a href="#" data-backup="${i}">${esc(b.profile.name)} @ ${new Date(b.at).toLocaleString()}</a>`).join(" · ")} (click to download)</p>` : ""}
       </div>
 
-      <div class="card"><h2>⚙ Settings</h2>
+      <div class="card" id="settingsCard"><h2>⚙ Settings</h2>
         <form id="settings" class="settings">
+          <h3>Your profile</h3>
+          <label>Name <input id="sname" maxlength="30" required autocomplete="off" value="${esc(p.name)}"></label>
+          <div class="avatar-pick">
+            <span>Avatar</span>
+            <div class="avatars">${AVATARS.map((a) => `<label><input type="radio" name="savatar" value="${a}" ${a === p.avatar ? "checked" : ""}><span>${a}</span></label>`).join("")}</div>
+          </div>
+          <h3>Learning</h3>
           <label>New cards per day (from vocab sets) <input type="number" min="0" max="100" id="snew" value="${p.settings.newPerDay}"></label>
           <label>Daily XP goal <input type="number" min="5" max="500" id="sgoal" value="${p.settings.dailyGoal}"></label>
           <label class="check"><input type="checkbox" id="sglyph" ${p.settings.showGlyphs ? "checked" : ""}> Show sitelen pona glyphs next to words everywhere</label>
@@ -1359,6 +1367,10 @@
       <p class="tiny muted">Dictionary data & audio: <a href="https://linku.la" target="_blank" rel="noopener">lipu Linku</a> (CC BY-SA 4.0). Glyph font: nasin-nanpa by ETBCOR (MIT). Course order follows <i>Toki Pona: The Language of Good</i> by Sonja Lang; lesson text is original.</p>`);
 
     wireCloudButtons();
+    document.getElementById("editProfile").addEventListener("click", () => {
+      document.getElementById("settingsCard").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => document.getElementById("sname").focus({ preventScroll: true }), 400);
+    });
     document.getElementById("export").addEventListener("click", () => {
       download(`sona-${p.name.replace(/[^\w-]+/g, "_")}-${Store.dayKey()}.json`, Store.exportProfile(p));
     });
@@ -1408,6 +1420,11 @@
       p.settings.showGlyphs = document.getElementById("sglyph").checked;
       p.settings.sound = document.getElementById("ssound").checked;
       setTheme(document.getElementById("stheme").value);
+      // name + avatar (synced: the newest edit wins on every device)
+      const newName = document.getElementById("sname").value.trim().slice(0, 30);
+      if (newName) p.name = newName;
+      const av = $app.querySelector("input[name=savatar]:checked")?.value;
+      if (AVATARS.includes(av)) p.avatar = av;
       p.updatedAt = Date.now();
       persist();
       showToast("Settings saved.");

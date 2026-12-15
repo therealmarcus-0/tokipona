@@ -336,6 +336,19 @@ for (let i = 0; i < 60; i++) {
 const played = await ev(`__played.length`);
 ok(sawSentence && played > 3, `sounds: words were played during the lesson (${played} clips)`);
 
+// 10b2. Edit profile: change name + avatar in Settings.
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+await ev(`location.hash="#/profile"`); await sleep(400);
+await ev(`document.getElementById("editProfile").click()`); await sleep(500);
+await ev(`document.getElementById("sname").value = "jan Mako"; document.querySelector('input[name=savatar][value="🐼"]').click(); document.querySelector("#settings button").click()`);
+await sleep(400);
+const prof = await ev(`(() => { const st = JSON.parse(localStorage.getItem("sona.v1")); const p = st.profiles[st.activeId]; return { name: p.name, avatar: p.avatar }; })()`);
+ok(prof.name === "jan Mako" && prof.avatar === "🐼", "profile: name + avatar changed and saved");
+ok(await ev(`document.querySelector(".top .me").textContent.includes("jan Mako")`), "profile: header shows the new name");
+await ev(`document.getElementById("sname").value = "   "; document.querySelector("#settings button").click()`); await sleep(300);
+ok((await ev(`JSON.parse(localStorage.getItem("sona.v1")).profiles[JSON.parse(localStorage.getItem("sona.v1")).activeId].name`)) === "jan Mako", "profile: blank name is ignored");
+await shot("24-edit-profile");
+
 // 10c. Theme: light by default, toggles to dark, survives a reload.
 await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
 await ev(`localStorage.removeItem("sona.theme")`);

@@ -444,3 +444,11 @@ body { overflow-x: clip; } /* no sideways scrolling (clip keeps the sticky heade
   .set-grid { grid-template-columns: 1fr; }
   .settings label { flex-wrap: wrap; }
 }
+
+/* settings: profile section */
+.settings h3 { margin: 0.6rem 0 0; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.settings #sname { flex: 1; max-width: 16rem; }
+.avatar-pick { display: flex; flex-direction: column; gap: 0.4rem; }
+.avatar-pick .avatars { justify-content: flex-start; }
+.settings .avatars label { display: inline-block; }
+.profile-title { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
